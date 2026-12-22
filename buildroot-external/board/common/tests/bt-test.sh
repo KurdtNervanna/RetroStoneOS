@@ -141,9 +141,13 @@ check "sink: the headphones are connected" bt sink
 bt disconnect 00:1B:66:00:00:07
 bt disconnect 28:11:A5:00:EF:8D
 check "sink: not after a disconnect" sh -c "! $SH '$BT' sink"
+# seen first with its LE services only: not taken for a pad for good
+sed -i '/^00:1B:66:00:00:07/d' "$W/run/kinds"
+printf '00:1B:66:00:00:07\tmaybe\n' >> "$W/run/kinds"
 rm -f "$W/paged"
 check "connect headphones: the audio profile, asked again after a page timeout" bt connect 00:1B:66:00:00:07
 check "  ... over D-Bus, and connected" sh -c "grep -q 'dev_00_1B_66_00_00_07 org.bluez.Device1.ConnectProfile string:0000110b-' $LOG && $SH '$BT' sink"
+check "  ... known as headphones from now on" sh -c "[ \"\$(grep '^00:1B:66:00:00:07' '$W/run/kinds' | cut -f2)\" = audio ]"
 bt forget 00:1B:66:00:00:07
 check "  ... forgotten: its kind is not kept" sh -c "! grep -q 00:1B:66:00:00:07 '$W/run/kinds'"
 check "disconnect" bt disconnect E4:17:D8:00:00:01

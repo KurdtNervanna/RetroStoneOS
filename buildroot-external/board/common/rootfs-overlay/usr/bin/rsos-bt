@@ -41,7 +41,7 @@ SCAN_S=${RSOS_BT_SCAN_S:-300}
 DAEMON_PID=${RSOS_BT_DAEMON_PID:-/run/rsos-net/bluetoothd.pid}
 PATH=${RSOS_BT_PATH:-/usr/bin:/usr/sbin:/bin:/sbin}
 export PATH
-KINDS=$RUN_DIR/kinds   # MAC<TAB>audio|other cache (bluetoothctl info is slow)
+KINDS=$RUN_DIR/kinds   # MAC<TAB>audio|other|maybe cache (bluetoothctl info is slow)
 
 ESC=$(printf '\033')
 TAB=$(printf '\t')
@@ -79,16 +79,27 @@ devices() {
 # kind MAC: "audio" for an A2DP sink (headphones, speaker), "other" for the
 # rest, empty while BlueZ does not know yet (no UUIDs or icon, e.g. a device
 # the scan has just seen). Known answers are cached: the list runs every 1.5 s.
+# "maybe": services but no input icon. Headphones look like that at first (a
+# Bose QC35 II shows only its LE services until it is paired), so
+# "kind MAC now", for paired devices, asks again.
 kind() {
 	k=$(grep "^$1$TAB" "$KINDS" 2> /dev/null | cut -f2)
-	if [ -z "$k" ]; then
+	if [ -z "$k" ] || { [ "$k" = maybe ] && [ "$2" = now ]; }; then
+		was=$k
+		k=
 		info=$(btctl info "$1")
 		if echo "$info" | grep -qi 'UUID:.*\(Audio Sink\|0000110b-\)\|Icon: audio-'; then
 			k=audio
-		elif echo "$info" | grep -q 'UUID:\|Icon:'; then
+		elif echo "$info" | grep -q 'Icon: input-'; then
 			k=other
+		elif echo "$info" | grep -q 'UUID:\|Icon:'; then
+			k=maybe
 		fi
-		[ -n "$k" ] && mkdir -p "$RUN_DIR" 2> /dev/null && printf '%s\t%s\n' "$1" "$k" >> "$KINDS"
+		if [ -n "$k" ] && [ "$k" != "$was" ]; then
+			mkdir -p "$RUN_DIR" 2> /dev/null
+			[ -z "$was" ] || sed -i "/^$1$TAB/d" "$KINDS"
+			printf '%s\t%s\n' "$1" "$k" >> "$KINDS"
+		fi
 	fi
 	echo "$k"
 }
@@ -141,7 +152,9 @@ list() {
 				st=found
 			fi
 			# audio=headphones: an A2DP sink (headphones, speaker)
-			[ "$(kind "$mac")" = audio ] && extra=${extra:+$extra,}audio=headphones
+			now=now
+			[ $st = found ] && now=
+			[ "$(kind "$mac" $now)" = audio ] && extra=${extra:+$extra,}audio=headphones
 			printf '%s%s%s%s%s%s\n' "$mac" "$tab" "$st" "$tab" "$name" "${extra:+$tab$extra}"
 			extra=
 		done > "$out.tmp"
@@ -156,7 +169,7 @@ list() {
 sink() {
 	bt_running || return 1
 	for mac in $(devices Connected | cut -d' ' -f1); do
-		[ "$(kind "$mac")" = audio ] && return 0
+		[ "$(kind "$mac" now)" = audio ] && return 0
 	done
 	return 1
 }
@@ -200,7 +213,7 @@ connect_audio() {
 # connect_wait MAC: connect, then up to 5 s for "Connected: yes" (a classic
 # pad can also connect by itself right after pairing)
 connect_wait() {
-	if [ "$(kind "$1")" = audio ]; then
+	if [ "$(kind "$1" now)" = audio ]; then
 		connect_audio "$1"
 		return
 	fi
@@ -272,7 +285,7 @@ pair() {
 	bt_running || die "Bluetooth is off"
 	scan_off
 	if ! has "$1" Paired; then
-		k=$(kind "$1")
+		k=$(kind "$1" now)
 		if ! pair_session "$1"; then
 			[ "$k" = audio ] && find_classic "$1" && pair_session "$1" ||
 				die "pairing failed${msg:+: $msg}"
