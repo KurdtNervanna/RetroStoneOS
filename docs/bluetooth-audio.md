@@ -1,7 +1,8 @@
 # Bluetooth headphones (A2DP)
 
-**Status: prototype, host-tested only.** Nothing here has run on a RetroStone2 yet; the "Measure on hardware"
-list at the end is what has to be checked before this is a feature. Bluetooth controllers are in
+**Status: prototype.** First run on a RetroStone2 on 2026-12-22 with a Bose QC35 II: found, paired and connected
+over classic Bluetooth (see "What the first headphones showed"); the "Measure on hardware" list at the end is still
+to be worked through. Bluetooth controllers are in
 [build.md](build.md) ("Bluetooth controllers"); this page is the audio side.
 
 ## What is in the image
@@ -44,10 +45,21 @@ the host then reopens on the card (`audio_lost()` in `audio_process()`) and stay
 Headphones that connect *during* a game are picked up at the next open (game start, or return from the menu);
 switching mid-game would need a periodic probe and a pacing reset, which is left out of the prototype.
 
-Native SDL2 ports (not on `main` yet) are separate processes: the launcher should do the same, i.e. export
-`SDL_AUDIODRIVER=alsa` and `AUDIODEV=plug:bluealsa` when `rsos-bt sink` exits 0, and the card's `plughw:` device
-otherwise (`board_get()->audio_internal_dev`). The decision is taken once at launch: a game that is already
-running keeps its device.
+Native SDL2 ports are separate processes: `launch_native()` (`main.c`) opens `plug:bluealsa` once as a test
+(`audio_bt_ready()`) and, when that works, starts the port with `AUDIODEV=plug:bluealsa`, which SDL's ALSA backend
+opens instead of the card. The decision is taken once at launch: a game that is already running keeps its device.
+
+## What the first headphones showed
+
+* **The controller had no address.** The AP6210's BCM20702A1 has only the chip's placeholder (20:70:02:A0:00:00).
+  Linux marks such a controller unconfigured, bluetoothd then has "No default controller available", and no search
+  finds anything, pads included. `rsos-net` now gives it the WiFi MAC + 1 (`bt_mac = sid` in `board.ini`).
+* **A pairing needs its agent until the device is connected.** With one `bluetoothctl` for each step, the
+  headphones paired and dropped the pairing at once (AuthenticationFailed). `rsos-bt pair` does pair, trust and
+  connect in one session.
+* **Headphones also advertise over Bluetooth LE**, where pairing fails or gives no sound: if it fails, `rsos-bt pair`
+  looks for them again over classic Bluetooth only and tries once more. A plain reconnect tried LE and classic in
+  turn and failed four times out of four; `rsos-bt connect` asks for the A2DP profile by name (`ConnectProfile`).
 
 ## Pairing screen and rsos-bt
 
