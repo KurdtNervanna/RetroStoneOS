@@ -4,10 +4,10 @@
 #
 ################################################################################
 
-# libretro/pcsx_rearmed master, 2026-09-24. The only submodule
+# libretro/pcsx_rearmed master, 2026-12-14. The only submodule
 # (frontend/libpicofe) is not used by the libretro build, so the GitHub
 # tarball is enough.
-LIBRETRO_PCSX_REARMED_VERSION = ff81ed17a15241d2f3730cdd7585b38e172532ca
+LIBRETRO_PCSX_REARMED_VERSION = e18c57469424764a191275868fa292da5899cb42
 LIBRETRO_PCSX_REARMED_SITE = $(call github,libretro,pcsx_rearmed,$(LIBRETRO_PCSX_REARMED_VERSION))
 LIBRETRO_PCSX_REARMED_LICENSE = GPL-2.0+
 LIBRETRO_PCSX_REARMED_LICENSE_FILES = COPYING

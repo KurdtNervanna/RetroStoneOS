@@ -19,15 +19,20 @@ LIBRETRO_GAMBATTE_LICENSE_FILES = COPYING
 LIBRETRO_GAMBATTE_PLATFORM = \
 	$(call rsos-libretro-select,arm-a7=rpi2 aarch64-a72=rpi4_64 aarch64-a53=rpi3_64 default=unix)
 
+# The whole emulator compiled as one (LTO), compact code: 12 % less work per
+# frame and 0.5 MB less memory; with -O3 only 3 % (docs/efficiency.md)
+LIBRETRO_GAMBATTE_TUNE = $(RSOS_LIBRETRO_COMPACT) $(RSOS_LIBRETRO_LOCAL) -flto=auto -fno-fat-lto-objects
+
 LIBRETRO_GAMBATTE_MAKE_OPTS = \
 	platform=$(LIBRETRO_GAMBATTE_PLATFORM) \
 	HAVE_NETWORK=0 \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
+	CC="$(RSOS_LIBRETRO_CC)" \
+	CXX="$(RSOS_LIBRETRO_CXX)" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_GAMBATTE_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) \
+		$(call rsos-libretro-last,$(LIBRETRO_GAMBATTE_TUNE)) \
 		$(MAKE) -C $(@D) -f Makefile.libretro $(LIBRETRO_GAMBATTE_MAKE_OPTS)
 endef
 

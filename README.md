@@ -153,6 +153,7 @@ program also builds and tests on a PC: `cd frontend && make check`. Details: [do
 | [build.md](docs/build.md) | Building, the SD layout, A/B slots, boot time, the release build |
 | [boards.md](docs/boards.md) · [porting.md](docs/porting.md) | Supported boards; adding a board |
 | [cores.md](docs/cores.md) | Emulators, BIOS files, ROM folders, performance |
+| [efficiency.md](docs/efficiency.md) | What was made faster or lighter, how it was measured, how to undo it |
 | [ui-design.md](docs/ui-design.md) | The menu, themes, settings |
 | [host-design.md](docs/host-design.md) | The libretro game host (hotkeys, fast-forward, screenshots, game switcher) |
 | [input-design.md](docs/input-design.md) | Controls, remaps, rumble |

@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-# drhelius/Gearsystem master, 2026-09-16. The libretro core lives in
+# drhelius/Gearsystem master, 2026-12-21. The libretro core lives in
 # platforms/libretro/ of the emulator's own repository; no submodules.
-LIBRETRO_GEARSYSTEM_VERSION = 0e35ec681bac7850d1518057aac38e4522066e16
+LIBRETRO_GEARSYSTEM_VERSION = 090621cce273b2b98cbfeca21e7c84e2cd849404
 LIBRETRO_GEARSYSTEM_SITE = $(call github,drhelius,Gearsystem,$(LIBRETRO_GEARSYSTEM_VERSION))
 LIBRETRO_GEARSYSTEM_LICENSE = GPL-3.0
 LIBRETRO_GEARSYSTEM_LICENSE_FILES = LICENSE

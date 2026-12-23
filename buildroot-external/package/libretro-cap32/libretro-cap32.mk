@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# libretro/libretro-cap32 master, 2026-09-27. No submodules.
-LIBRETRO_CAP32_VERSION = 1abeaac1589156bc1c968015337595cce4d853d6
+# libretro/libretro-cap32 master, 2026-12-09. No submodules.
+LIBRETRO_CAP32_VERSION = 53ad3c3757fb8a7db1e77188248414be21ae20a0
 LIBRETRO_CAP32_SITE = $(call github,libretro,libretro-cap32,$(LIBRETRO_CAP32_VERSION))
 LIBRETRO_CAP32_LICENSE = GPL-2.0+ (Caprice32), Amstrad ROM distribution permission (CPC ROMs)
 LIBRETRO_CAP32_LICENSE_FILES = cap32/COPYING.txt
@@ -22,14 +22,19 @@ LIBRETRO_CAP32_LICENSE_FILES = cap32/COPYING.txt
 LIBRETRO_CAP32_PLATFORM = \
 	$(call rsos-libretro-select,arm-a7=rpi2 default=unix)
 
+# -O3, compact code and direct access to its own data: 7 % less work per
+# frame, same picture and sound (docs/efficiency.md)
+LIBRETRO_CAP32_TUNE = -O3 $(RSOS_LIBRETRO_COMPACT) $(RSOS_LIBRETRO_LOCAL)
+
 LIBRETRO_CAP32_MAKE_OPTS = \
 	platform=$(LIBRETRO_CAP32_PLATFORM) \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
+	CC="$(RSOS_LIBRETRO_CC)" \
+	CXX="$(RSOS_LIBRETRO_CXX)" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_CAP32_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) \
+		$(call rsos-libretro-last,$(LIBRETRO_CAP32_TUNE)) \
 		$(MAKE) -C $(@D) -f Makefile $(LIBRETRO_CAP32_MAKE_OPTS)
 endef
 

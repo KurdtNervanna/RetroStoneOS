@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# libretro/snes9x2010 master, 2026-09-21
-LIBRETRO_SNES9X2010_VERSION = fe690dd321fa5a46b5234a2bde089d2518c62b0e
+# libretro/snes9x2010 master, 2026-12-13
+LIBRETRO_SNES9X2010_VERSION = 7ed573616f6d2048634d9408d73b201fe51c0cb7
 LIBRETRO_SNES9X2010_SITE = $(call github,libretro,snes9x2010,$(LIBRETRO_SNES9X2010_VERSION))
 LIBRETRO_SNES9X2010_LICENSE = Snes9x non-commercial license
 LIBRETRO_SNES9X2010_LICENSE_FILES = LICENSE.txt
@@ -19,15 +19,20 @@ LIBRETRO_SNES9X2010_LICENSE_FILES = LICENSE.txt
 LIBRETRO_SNES9X2010_PLATFORM = \
 	$(call rsos-libretro-select,arm-a7=rpi2 aarch64-a72=rpi4_64 aarch64-a53=rpi3_64 default=unix)
 
+# -O3, compact code and direct access to its own data: 5 % less work per
+# frame, same picture and sound (docs/efficiency.md)
+LIBRETRO_SNES9X2010_TUNE = -O3 $(RSOS_LIBRETRO_COMPACT) $(RSOS_LIBRETRO_LOCAL)
+
 LIBRETRO_SNES9X2010_MAKE_OPTS = \
 	platform=$(LIBRETRO_SNES9X2010_PLATFORM) \
 	LIBM=-lm \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
+	CC="$(RSOS_LIBRETRO_CC)" \
+	CXX="$(RSOS_LIBRETRO_CXX)" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_SNES9X2010_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) \
+		$(call rsos-libretro-last,$(LIBRETRO_SNES9X2010_TUNE)) \
 		$(MAKE) -C $(@D) -f Makefile.libretro $(LIBRETRO_SNES9X2010_MAKE_OPTS)
 endef
 
