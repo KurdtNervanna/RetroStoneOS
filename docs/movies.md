@@ -23,6 +23,35 @@ next to it (`My Film.mkv`, `My Film.srt`).
 The SD card, the internal storage and the M.2 drive use exFAT: files over 4 GB
 are no problem.
 
+## Posters and descriptions
+
+The list looks like the games' lists: the poster, year, genre, length, director,
+rating and description of the film are shown beside it (what fits depends on
+the theme). They come from Wikipedia, free and without an account:
+
+- Press Select on any video, then *Get all posters and descriptions*. Only the
+  videos without them are looked up. It takes about a minute for 15 films,
+  because Wikipedia limits how fast a program may ask.
+- Wrong film, or none found? Press Select on it, then *Poster and description*:
+  pick the right one from the list, search for another name, or use a picture
+  of your own.
+
+A film is found by its file name. `Heat (1995).mkv` is best: the title, and the
+year when several films have the same title. Names like
+`The.Matrix.1999.1080p.BluRay.mkv` work too, and `Breaking Bad S01E02.mkv` gets
+the poster of the series. Home videos stay as they are.
+
+What is sent to Wikipedia is the title and the year in the file name, nothing
+else: not the file name itself, and nothing about you or the console.
+
+The poster and the details are saved next to the films, in
+`roms/movies/media/covers`: `<file name>.jpg` and `<file name>.nfo` (the same
+layout as Kodi's, so it can be edited on a PC). They follow the film when it is
+renamed in the menu. A `<file name>.png` of your own wins over the download.
+The descriptions are from Wikipedia, under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); posters belong
+to their owners.
+
 ## Buttons
 
 | Button | |
@@ -86,6 +115,7 @@ language and the subtitles, and turn HDR into normal colours.
 |---|---|
 | `buildroot-external/package/rsos-video/rsos-video` | the player: starts mpv with the right options; `--probe` tells what a file is (ffprobe) |
 | `frontend/src/video.c` | which videos fit, the saved place, the buttons as mpv commands |
+| `frontend/src/update/covers_film.c` | posters and descriptions, part of `rsos-covers`: which film a file name means, the requests to Wikipedia and Wikidata, the `.nfo` files |
 | `frontend/src/main.c` (`launch_video()`) | starts the player, keeps the buttons, follows HDMI |
 | `buildroot-external/board/retrostone2/patches/ffmpeg` | FFmpeg uses the video engine (V4L2 request API; the same work as in LibreELEC), and keeps its buffers over a jump in the film |
 | `buildroot-external/board/retrostone2/patches/mpv` | mpv shows the film on the screen the menu uses, the console's own at 60 Hz |
@@ -109,6 +139,14 @@ second FFmpeg patch keeps the set, and mpv asks for fewer spare pictures
 The place in a film is in `/data/rsos/movies/<id>/` (mpv's "watch later" file).
 It is written on leaving, in a pause and before the console sleeps, and goes
 when the film ends by itself or is started over.
+
+Posters and descriptions are asked for in batches of 15 films: usually one request to
+Wikipedia for the titles, one for the texts and one to Wikidata (genres,
+directors, review scores), plus a search for each film that is not found by
+its title. The program stays under 10 of these requests a minute, loads one
+poster a second and waits as long as the server says when it is busy. The
+length is taken from the article. When Wikidata does not answer, a film only
+goes without its rating.
 
 The section needs `BR2_PACKAGE_RSOS_VIDEO`. Without the player in the image,
 the menu has no Movies section.
@@ -136,5 +174,10 @@ limits in `video_fits()` come from there.
 ### Tests
 
 `make -C frontend check-video`: which files play, the saved place, the buttons
-as the player gets them, the section in the menu, and films from start to end
-in the real menu with a stand-in for the player.
+as the player gets them, the section in the menu, posters and descriptions from
+the menu, and films from start to end in the real menu with a stand-in for the
+player.
+
+`make -C frontend check-update` has the tests of the film search
+(`films_test.sh`), against a small stand-in for Wikipedia: no test uses the
+real one.

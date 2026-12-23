@@ -50,7 +50,7 @@ enum {
 	ID_SEARCHALL = 400, ID_RESUMEBOOT, ID_FFSPEED, ID_SHOWHIDDEN, ID_SORT, ID_RUMBLE,
 	ID_GSCALE = 410, ID_GCPU, ID_GSEARCH, ID_GHIDE, ID_GDELETE, ID_GPLAYTIME, ID_GRENAME,
 	ID_WSCAN = 420, ID_WOTHER, ID_WNONE, ID_WNET0 = 430,
-	ID_GCOVER = 470, ID_COVERKIND, ID_COVERPICK,
+	ID_GCOVER = 470, ID_COVERKIND, ID_COVERPICK, ID_GFILMS,
 	ID_SPEED = 480, ID_CPUSPEED, ID_CPUINFO,
 };
 
@@ -3156,7 +3156,8 @@ static void rename_done(struct ui *ui, const char *text, bool ok, void *user)
 		const char *const buttons[] = { _("SEARCH"), _("NO"), NULL };
 
 		/* TRANSLATORS: after Rename this game */
-		dialog_open(ui, _("Look for a cover with the new name now?"), buttons, rename_cover_answer, NULL);
+		dialog_open(ui, systems_is_movies(g_ren.esys) ? _("Look for a poster with the new name now?") :
+			    _("Look for a cover with the new name now?"), buttons, rename_cover_answer, NULL);
 	}
 }
 
@@ -3257,6 +3258,12 @@ static void game_item(struct ui *ui, struct menu *m, struct menu_item *it, int d
 			cover_choose(ui, sys, root, path, name);
 		}
 		return;
+	case ID_GFILMS:
+		if (!dir) {
+			ui_pop(ui);           /* frees m: the lists are loaded again later */
+			covers_start_films(ui);
+		}
+		return;
 	case ID_GDELETE:
 		if (dir == 0)
 			game_delete_ask(ui, g);
@@ -3294,7 +3301,7 @@ void game_options_open(struct ui *ui, struct sysent *se, struct game *g)
 		it = menu_add(m, MI_ACTION, ID_GSEARCH, _("Search this list"));
 		strlcpy_(it->value, q, sizeof(it->value));
 	}
-	/* a film has no emulator: no core, scaling, CPU profile or cover server */
+	/* a film has no emulator: no core, scaling or CPU profile */
 	if (film)
 		goto common;
 	/* core choices: [0] = inherit */
@@ -3391,10 +3398,13 @@ common:
 		/* TRANSLATORS: game options: change the game's file name (covers are found by it) */
 		menu_add(m, MI_ACTION, ID_GRENAME, film ? _("Rename this video") : _("Rename this game"));
 	/* a picture of the game's own (gamelist.xml) is not replaced */
-	if (!game_is_builtin(ui, g) && !film &&
+	if (!game_is_builtin(ui, g) &&
 	    (!g->image || strstr(g->image, "/media/covers/")))
 		/* TRANSLATORS: game options: pick this game's picture from the cover server, or your own */
-		menu_add(m, MI_ACTION, ID_GCOVER, _("Choose cover"));
+		menu_add(m, MI_ACTION, ID_GCOVER, film ? _("Poster and description") : _("Choose cover"));
+	if (film)
+		/* TRANSLATORS: a video's options: download them for every video that has none */
+		menu_add(m, MI_ACTION, ID_GFILMS, _("Get all posters and descriptions"));
 	/* TRANSLATORS: game options: the time spent playing this game */
 	it = menu_add(m, MI_INFO, ID_GPLAYTIME, _("Play time"));
 	ui_format_playtime(g->playtime, it->value, sizeof(it->value));
