@@ -519,6 +519,8 @@ uint64_t games_ext_key(const char *system)
 	int n = systems_cores_for(system, cs, MAX_CORES_PER_SYSTEM);
 	uint64_t h = 0x1234;
 
+	if (systems_is_movies(system))   /* its list is in systems.c */
+		h = hash64_str(systems_find(system)->exts, h);
 	for (int i = 0; i < n; i++) {
 		h = hash64_str(cs[i]->exts, h);
 		h ^= cs[i]->block_extract;
