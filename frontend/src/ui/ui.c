@@ -5,6 +5,7 @@
  * the carousel's systems are in loader.c. See ui.h.
  */
 #include <dirent.h>
+#include <malloc.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -571,6 +572,10 @@ static void launch_req(struct ui *ui, struct game *g, struct ui_launch *req_in)
 		ui->cfg.power->set_game_running(true);
 	loader_pause(ui, true);   /* the SD card belongs to the game */
 	prefetch_pause(ui, true); /* and the CPU (the job running ends first) */
+	/* The menu only waits now: the heap it freed (decoded covers, lists)
+	 * goes back to the system. The picture cache stays, for a fast return
+	 * (docs/efficiency.md, "The menu"). */
+	malloc_trim(0);
 	ui->in_game = true;              /* a USB drive plugged now waits for the end */
 	if (ui->cfg.cb.launch)
 		r = ui->cfg.cb.launch(&req, ui->cfg.cb.user);

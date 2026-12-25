@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# libretro/parallel-n64 master, 2026-09-19
-LIBRETRO_PARALLEL_N64_VERSION = 6e4c44c51885c8dc16e46d68464c517e6fca6712
+# libretro/parallel-n64 master, 2026-12-23
+LIBRETRO_PARALLEL_N64_VERSION = 2eb53a5affc256032c28a92be91c0817b7f8c43f
 LIBRETRO_PARALLEL_N64_SITE = $(call github,libretro,parallel-n64,$(LIBRETRO_PARALLEL_N64_VERSION))
 LIBRETRO_PARALLEL_N64_LICENSE = GPL-2.0 (mupen64plus core), GPL-2.0+ (video plugins)
 LIBRETRO_PARALLEL_N64_LICENSE_FILES = mupen64plus-core/LICENSES
@@ -24,10 +24,18 @@ LIBRETRO_PARALLEL_N64_DEPENDENCIES = libgles $(if $(BR2_x86_64),host-nasm)
 #   options RetroPie/RetrOrangePi use (ARM_ASM, ARM_FIX, NO_ASM for the x86
 #   asm, NOSSE). -mcpu/-mfpu come from the Buildroot toolchain wrapper.
 # - -Ofast (Makefile default for unix).
-# 0001-libretro-count-per-op-and-frameskip-core-options.patch (applied by
-# Buildroot): the parallel-n64-CountPerOp and parallel-n64-frameskip core
-# options (docs/cores.md, "N64 performance"), and the "auto" GFX plugin
-# value no longer swallowing the gln64 choice at startup.
+# Patches (applied by Buildroot; docs/cores.md, "What we ship"):
+# - 0001-libretro-count-per-op-and-frameskip-core-options.patch: the
+#   parallel-n64-CountPerOp and parallel-n64-frameskip core options
+#   (docs/cores.md, "N64 performance").
+# - 0002-libretro-no-frame-without-a-new-one.patch: no picture copied and
+#   drawn again when the game finished none.
+# - 0003-rice-clear-the-wrap-fields-of-sprite-textures.patch: background
+#   and sprite pictures are found in the texture cache again (without it a
+#   new 2 MB texture per draw in Resident Evil 2).
+# - 0004-glide64-keep-the-shade-of-far-triangles-on-16-bit-GPUs.patch: with
+#   glide64 the Mali-400 drew far backgrounds black (Super Mario 64's file
+#   selection, the sky of San Francisco Rush 2049).
 # -z noexecstack: keep GNU_STACK non-executable whatever the dynarec asm
 # says (glibc >= 2.41 refuses to dlopen() libraries that need an executable
 # stack).

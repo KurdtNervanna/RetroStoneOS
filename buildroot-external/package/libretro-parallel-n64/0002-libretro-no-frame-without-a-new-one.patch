@@ -1,0 +1,25 @@
+From: RetroStoneOS <noreply@retrostoneos>
+Subject: [PATCH] libretro: hand over a hardware frame only when the game finished one
+
+Glide64, Rice and glN64 copy the frame last finished into the frontend's
+framebuffer on every retro_run, also when the game finished none (every
+other VI at 30 fps). RetroArch's threaded video needs that; RetroStoneOS
+presents the last frame again by itself when it gets NULL, as this core
+did up to 6e4c44c. Without this the Mali-400 copies and the frontend
+draws every picture two or three times.
+
+Signed-off-by: RetroStoneOS
+---
+diff -ruN a/libretro/libretro.c b/libretro/libretro.c
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -1374,7 +1374,8 @@
+     * hands one over every VI. Handed none, a frontend that rotates its
+     * framebuffers presents the one it last had again; under threaded
+     * video that was not always the frame last finished. */
+-   if ((gfx_plugin == GFX_GLIDE64 || gfx_plugin == GFX_GLN64 || gfx_plugin == GFX_RICE)
++   if (frame_latched
++         && (gfx_plugin == GFX_GLIDE64 || gfx_plugin == GFX_GLN64 || gfx_plugin == GFX_RICE)
+          && !gliden64_on_vulkan && !glide64_on_vulkan && !rice_on_vulkan && !gln64_on_vulkan
+          && glsm_draw_target_show())
+    {

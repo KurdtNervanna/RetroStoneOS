@@ -8,12 +8,13 @@ RetrOrangePi stack (Armbian + RetroPie + RetroArch + EmulationStation) with one 
 Linux, a single menu/emulation program written in C, and libretro emulator cores. There's no desktop, no X11 and no
 layer cake, and every setting lives in one menu.
 
-> **This fork** ([KurdtNervanna/RetroStoneOS](https://github.com/KurdtNervanna/RetroStoneOS), branch `pro-storage`)
-> adds **Ports**: Doom, Cave Story and native N64 PC ports (**Super Mario 64**, **Ocarina of Time**, **Majora's Mask**,
-> **Star Fox 64**, **Mario Kart 64**, **GoldenEye 007**, **Perfect Dark**, **Smash 64**) running on the RetroStone2's GPU, in
-> one menu list. The native ports follow HDMI live like every emulator and work with a real N64 pad. You build them on
-> your PC from your own ROM: **[how to get native ports](ports/README.md)**. Its
-> [Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases) update over the air (Settings > System
+> **This fork** ([KurdtNervanna/RetroStoneOS](https://github.com/KurdtNervanna/RetroStoneOS), branch `pro-storage`) is
+> the official system with new features for the **RetroStone2**, tried here first. It adds **Ports**: Doom, Cave Story
+> and native N64 PC ports (**Super Mario 64**, **Ocarina of Time**, **Majora's Mask**, **Star Fox 64**, **Mario Kart
+> 64**, **GoldenEye 007**, **Perfect Dark**, **Smash 64**) running on the RetroStone2's GPU, in one menu list, and a
+> **[game store](docs/store-ports.md)** that installs them from your own ROM. More in
+> [What this fork adds](#what-this-fork-adds).
+> Its [Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases) update over the air (Settings > System
 > update). The official RetroStoneOS is [PaddleStroke/RetroStoneOS](https://github.com/PaddleStroke/RetroStoneOS).
 > **What is different from the official image, and what has been sent upstream: [FORK.md](FORK.md).**
 
@@ -34,7 +35,8 @@ layer cake, and every setting lives in one menu.
 - Hardware-scaled video (pixel-perfect 2x on the RetroStone2 LCD) with audio/video sync and dynamic rate control.
 - 60 Hz LCD mode, per-game core options, **per-game scaling and CPU profile**, save states with thumbnails, auto-save on exit.
 - Each game runs in its own process: a crashing emulator can't take the menu down.
-- N64 with GPU rendering and a shader cache, plus an in-game **benchmark** that finds the fastest settings for each game.
+- N64 with GPU rendering and a shader cache, plus an in-game **benchmark** that finds the fastest settings for each game. Light games run close to full speed, many 3D games are slower ([what to expect](docs/cores.md#n64-performance)).
+- **Bluetooth headphones** (experimental, tried with one pair): pair them in Settings > Network > Bluetooth devices ([docs/bluetooth-audio.md](docs/bluetooth-audio.md)).
 - **Rumble** on pads that have motors.
 
 **Laptop-style display switching**
@@ -57,6 +59,7 @@ layer cake, and every setting lives in one menu.
 **Getting games on it**
 - **SD card in a PC:** the `RETROSTONE` drive, ready right after flashing.
 - **USB stick:** plug it in, then *Import games*, *Export games* or *Back up saves*. Copies are incremental, with duplicate handling.
+- **RetroStone2 Pro:** install the system to the internal eMMC, keep games on an M.2 drive, and move them between drives in the menu ([docs/pro-storage.md](docs/pro-storage.md)).
 - **WiFi/Ethernet:** a drag-and-drop web page (PIN-protected, with a QR code), or the **Windows share** `\\RETROSTONE`.
 
 **Updates**
@@ -81,6 +84,48 @@ layer cake, and every setting lives in one menu.
   <img src="docs/ui-previews/rsos-dark-resume-boot.png" width="32%" alt="Resume after power-off">
   <img src="docs/ui-previews/rsos-dark-update-notes.png" width="32%" alt="System update">
 </p>
+
+## What this fork adds
+
+- **Ports**: Doom, Cave Story and native games in one menu list. The native ones follow HDMI live like every emulator,
+  and work with a real N64 pad ([docs/native-games.md](docs/native-games.md)).
+- **Game store** (Settings > Game store): installs N64 ports built for this console and makes the game's data on the
+  console from **your own ROM** ([docs/store-ports.md](docs/store-ports.md)). Or build a port on your PC:
+  **[how to get native ports](ports/README.md)**.
+- **CPU speed** (Settings > Power): 1008 or 1056 MHz, with a safe trial that falls back by itself
+  ([docs/pro-storage.md](docs/pro-storage.md#cpu-speed-settings--power--cpu-speed-and-speed)).
+- **Game covers**: title screens or box art, better matching, and *Choose cover* for a single game.
+- **WiFi** network chosen from a list, and the console's address shown next to the switches.
+- **Controllers**: known pads, pad types (N64, GameCube) and a set-up wizard that can skip buttons.
+- **Faster and lighter**: see below.
+
+## Faster and lighter
+
+The newest work, on the branch `efficiency`. **It is not in a release yet**: the emulators were tested on a console,
+the finished image with its new kernel still has to be.
+
+Speed on a RetroStone2 Pro against version 0.1.5.33, real games, as fast as the emulator can go:
+
+| System | Speed | How |
+|---|---|---|
+| NES | **+29 to +41 %** | newer emulator, better compiler settings |
+| SNES with "Snes9x 2010" (per game) | **+26 %** in Star Fox, **+31 %** in F-Zero, +4 to +5 % in four others | the picture is drawn on the second CPU core |
+| SNES (default) | **+4 to +12 %** | compiler settings |
+| Game Boy, Game Boy Color | **+7 to +9 %** | compiler settings |
+| Nintendo 64 | about the same, a few games slower | newer emulator with four fixes of our own: *1080 Snowboarding*, *Conker's Bad Fur Day* and *Cruis'n World* run now, several games look or sound right for the first time |
+
+- **Less work for the processor** also on Amstrad CPC, MSX, SuperGrafx and Commodore 64 (7 to 11 %) and in Gearsystem
+  for Master System and Game Gear (29 %). Measured in a simulator only.
+- **The system**: a more compact kernel (2 MB more free memory, up to 27 % less work per system call in the simulator),
+  saves that do not wait behind a big copy, less overhead on the M.2 drive, and a menu that gives its unused memory back
+  before a game starts.
+- **Repairs**: a hang in the Game Boy Advance emulator and 13 faults in the arcade emulator's save states. Neither was
+  tried with a real game.
+- **No game was lost**: 2,124 NES, SNES, Game Boy and Game Boy Color games and 223 N64 games were compared with version
+  33. Some NES games show slightly different colours. N64 save states made with the new version do not load in version 33.
+- The newest PlayStation emulator was tried and **taken back**: it crashed now and then.
+
+Every change, how it was measured and how to undo it: **[docs/efficiency.md](docs/efficiency.md)**.
 
 ## Systems
 
@@ -123,7 +168,7 @@ adding a board takes one folder and a `board.ini` profile ([docs/porting.md](doc
 
 ## Install
 
-1. Download the image for your board from [**Releases**](https://github.com/PaddleStroke/RetroStoneOS/releases).
+1. Download the image for your board from the official [**Releases**](https://github.com/PaddleStroke/RetroStoneOS/releases), or, for a RetroStone2 with this fork's features, from [**this fork's Releases**](https://github.com/KurdtNervanna/RetroStoneOS/releases).
 2. Flash it to a microSD card of 2 GB or more (4 GB for the Orange Pi 5) with [balenaEtcher](https://etcher.balena.io/) or [Rufus](https://rufus.ie/).
 3. Copy your games into `RETROSTONE/roms/<system>/`, from the PC (the drive appears right after flashing), from a USB stick, or over WiFi later.
 4. Boot. The first start prepares the SD card and asks for your language, then the menu appears.
@@ -152,7 +197,8 @@ program also builds and tests on a PC: `cd frontend && make check`. Details: [do
 |---|---|
 | [build.md](docs/build.md) | Building, the SD layout, A/B slots, boot time, the release build |
 | [boards.md](docs/boards.md) · [porting.md](docs/porting.md) | Supported boards; adding a board |
-| [cores.md](docs/cores.md) | Emulators, BIOS files, ROM folders, performance |
+| [cores.md](docs/cores.md) | Emulators and their versions, BIOS files, ROM folders, performance |
+| [efficiency.md](docs/efficiency.md) | What was made faster or lighter, how it was measured, how to undo it |
 | [ui-design.md](docs/ui-design.md) | The menu, themes, settings |
 | [host-design.md](docs/host-design.md) | The libretro game host (hotkeys, fast-forward, screenshots, game switcher) |
 | [input-design.md](docs/input-design.md) | Controls, remaps, rumble |
@@ -160,7 +206,9 @@ program also builds and tests on a PC: `cd frontend && make check`. Details: [do
 | [rom-transfer.md](docs/rom-transfer.md) | USB, web page and Windows share |
 | [updates.md](docs/updates.md) | Signed system updates (`.rsu` packages, keys) |
 | [power.md](docs/power.md) | Battery, charging, shutdown |
-| [native-games.md](docs/native-games.md) | Ports: native games, HDMI switching, N64 pad layouts |
+| [FORK.md](FORK.md) | What this fork changes, what the official project has taken over, what comes next |
+| [native-games.md](docs/native-games.md) · [ports/README.md](ports/README.md) | Ports: native games, HDMI switching, N64 pad layouts; building a port |
+| [store-ports.md](docs/store-ports.md) · [store-design.md](docs/store-design.md) | The game store: ports made from your own ROM |
 | [bluetooth-audio.md](docs/bluetooth-audio.md) | Bluetooth headphones (A2DP): routing, pairing, what to measure |
 | [pro-storage.md](docs/pro-storage.md) | RetroStone2 Pro: eMMC and M.2 storage, starter card; game covers, multi-disc games, memory speed |
 | [translating.md](docs/translating.md) | Adding or fixing a translation |

@@ -21,14 +21,20 @@ LIBRETRO_SNES9X2005_LICENSE_FILES = copyright
 LIBRETRO_SNES9X2005_PLATFORM = \
 	$(call rsos-libretro-select,arm=armv-hardfloat default=unix)
 
+# -O3, compact code and direct access to its own data: 13 % less work per
+# frame than the Makefile's -O2 -marm, same picture and sound
+# (docs/efficiency.md)
+LIBRETRO_SNES9X2005_TUNE = -O3 $(RSOS_LIBRETRO_COMPACT) $(RSOS_LIBRETRO_LOCAL)
+
 LIBRETRO_SNES9X2005_MAKE_OPTS = \
 	platform=$(LIBRETRO_SNES9X2005_PLATFORM) \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
+	CC="$(RSOS_LIBRETRO_CC)" \
+	CXX="$(RSOS_LIBRETRO_CXX)" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_SNES9X2005_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) \
+		$(call rsos-libretro-last,$(LIBRETRO_SNES9X2005_TUNE)) \
 		$(MAKE) -C $(@D) -f Makefile $(LIBRETRO_SNES9X2005_MAKE_OPTS)
 endef
 

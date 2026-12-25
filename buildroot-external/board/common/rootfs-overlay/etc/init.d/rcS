@@ -107,6 +107,13 @@ done
 # power key is held survives. (Builtins, no fork.)
 echo 200 > /proc/sys/vm/dirty_expire_centisecs
 echo 100 > /proc/sys/vm/dirty_writeback_centisecs
+# And at most 64 MB of them, written back from 16 MB on. The kernel's own
+# limits are 20 % and 10 % of the free low memory, ~140 MB and ~70 MB on the
+# RetroStone2: a big copy (USB import, moving games) queued that much at
+# once, ~10 s of writing on a microSD, and a game's save made meanwhile could
+# wait behind it (docs/efficiency.md, "Storage").
+echo 16777216 > /proc/sys/vm/dirty_background_bytes
+echo 67108864 > /proc/sys/vm/dirty_bytes
 
 # A/B boot: U-Boot counted this boot (rsos.boot=pending); rsos-boot-ok
 # confirms it once the menu is stable, rcK gives the try back on an orderly

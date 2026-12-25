@@ -22,14 +22,19 @@ LIBRETRO_BEETLE_SUPERGRAFX_LICENSE_FILES = \
 LIBRETRO_BEETLE_SUPERGRAFX_PLATFORM = \
 	$(call rsos-libretro-select,arm-a7=rpi2 aarch64-a72=rpi4_64 aarch64-a53=rpi3_64 default=unix)
 
+# -O3, compact code and direct access to its own data: 7 % less work per
+# frame, same picture and sound (docs/efficiency.md)
+LIBRETRO_BEETLE_SUPERGRAFX_TUNE = -O3 $(RSOS_LIBRETRO_COMPACT) $(RSOS_LIBRETRO_LOCAL)
+
 LIBRETRO_BEETLE_SUPERGRAFX_MAKE_OPTS = \
 	platform=$(LIBRETRO_BEETLE_SUPERGRAFX_PLATFORM) \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
+	CC="$(RSOS_LIBRETRO_CC)" \
+	CXX="$(RSOS_LIBRETRO_CXX)" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_BEETLE_SUPERGRAFX_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) \
+		$(call rsos-libretro-last,$(LIBRETRO_BEETLE_SUPERGRAFX_TUNE)) \
 		$(MAKE) -C $(@D) -f Makefile $(LIBRETRO_BEETLE_SUPERGRAFX_MAKE_OPTS)
 endef
 

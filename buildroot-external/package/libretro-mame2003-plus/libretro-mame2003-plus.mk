@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# libretro/mame2003-plus-libretro master, 2026-09-24
-LIBRETRO_MAME2003_PLUS_VERSION = 546424f3cd46674e996867ac26bd1060011739df
+# libretro/mame2003-plus-libretro master, 2026-10-12
+LIBRETRO_MAME2003_PLUS_VERSION = 3277597377a888ea55365cf2a07f2045c0523147
 LIBRETRO_MAME2003_PLUS_SITE = $(call github,libretro,mame2003-plus-libretro,$(LIBRETRO_MAME2003_PLUS_VERSION))
 LIBRETRO_MAME2003_PLUS_LICENSE = MAME non-commercial license
 LIBRETRO_MAME2003_PLUS_LICENSE_FILES = LICENSE.md

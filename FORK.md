@@ -1,9 +1,11 @@
 # This fork vs. the official RetroStoneOS
 
 This is a fork of the official RetroStoneOS ([PaddleStroke/RetroStoneOS](https://github.com/PaddleStroke/RetroStoneOS)).
-The base is the same: the same kernel, the same menu, the same emulators. The fork adds a few things on top, mostly for
-the **RetroStone2**. This page says what is different, what has been offered back to the official project, and how
-to switch between the two.
+The base is the same: the same kernel, the same menu, the same emulators. The fork adds things on top, mostly for the
+**RetroStone2**, and tries them out first. This page says what is different, what comes next, what the official project
+has taken over, and how to switch between the two.
+
+State of 2026-12-24: the newest fork release is **0.1.5.33**, the newest official one **0.1.6**.
 
 **Which one should I use?** If you want the stable, official system, use the official image. If you want the extra
 features below (native N64 ports above all), use the fork. Both run on the same RetroStone2.
@@ -13,11 +15,14 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 | Feature | Official | This fork |
 |---|---|---|
 | Emulated systems, menu, themes, save states, HDMI switching | yes | yes (same code) |
-| Bluetooth controllers (0.1.5) | yes | yes (same code) |
+| RetroStone2 Pro: eMMC, M.2 drive, starter card, memory speed ([docs/pro-storage.md](docs/pro-storage.md)) | yes (since 0.1.4) | yes (same code) |
+| Bluetooth controllers, keyboards in the menus, controller battery level | yes (0.1.5) | yes |
+| Bluetooth that finds devices on the RetroStone2, headphones ([docs/bluetooth-audio.md](docs/bluetooth-audio.md)) | yes (0.1.6) | yes (0.1.5.33, without the last corrections of 0.1.6) |
 | **Ports** list (Doom, Cave Story and native games in one menu list) | no | yes |
 | **Native N64 ports**: Super Mario 64, Ocarina of Time, Majora's Mask, Star Fox 64, Mario Kart 64, GoldenEye 007 (also Perfect Dark and Smash 64: see [ports/README.md](ports/README.md) for the current status of each) | no | yes: [how to get them](ports/README.md) |
-| Native ports follow HDMI live, N64 pad layouts per port | no | yes |
+| Native ports follow HDMI live with picture and sound, N64 pad layouts per port, sound over Bluetooth headphones | no | yes |
 | **Game store**: Settings > Game store installs a port made from *your own ROM* ([docs/store-ports.md](docs/store-ports.md)) | no | yes |
+| *Move games between drives* takes ports along whole, with settings and saves | no (it has no ports) | yes |
 | CPU speed setting (1008 / 1056 MHz, with a shutdown-confirmed trial) | no | yes |
 | Game covers: title screens, smarter matching, *Choose cover* | basic covers | extended |
 | WiFi network chosen from a list; addresses shown next to the switches | no | yes |
@@ -27,6 +32,19 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 No game is ever included. Native ports are built on a PC from your own ROM, or made on the console from a ROM you
 already have, and they stay on your own SD card.
 
+## What comes next
+
+Finished or nearly finished work on branches of its own. **None of it is in a release yet.**
+
+| Work | Branch | State |
+|---|---|---|
+| **Faster and lighter**: newer emulators (NES, SNES, N64, Game Boy Advance, Master System, CPC, MSX, arcade), better compiler settings, a leaner kernel, steadier saving | [`efficiency`](https://github.com/KurdtNervanna/RetroStoneOS/tree/efficiency) | NES, SNES, Game Boy and N64 emulators tested on a console with 2,347 games, the others only on a PC or not at all; the whole image not started on a console yet. What, why, results, undo: [docs/efficiency.md](docs/efficiency.md) |
+| **Movies**: a film player in the menu that uses the console's video chip, with posters and descriptions | [`videos`](https://github.com/KurdtNervanna/RetroStoneOS/tree/videos) | player tried on a console; the whole image not yet |
+
+With *Faster and lighter*, the emulators and the kernel settings are no longer the same as in the official image. Save
+states made with version 33 load in it, apart from those of some arcade games. N64 states made with it do not load in
+version 33 or in the official image.
+
 ## What has been offered back to the official project
 
 The fork tries to stay close to the official code. Work that fits the official project is sent there as pull requests,
@@ -34,17 +52,21 @@ so the fork has less and less to carry.
 
 | Change | Official PR | Status |
 |---|---|---|
-| Native games: starting a program built for the console, without an emulator | [#14](https://github.com/PaddleStroke/RetroStoneOS/pull/14) | open, under discussion |
-| `rsos-gamepad`: the built-in controls as one SDL gamepad | [#15](https://github.com/PaddleStroke/RetroStoneOS/pull/15) | open, builds on #14 |
-| The native game ports | [#16](https://github.com/PaddleStroke/RetroStoneOS/pull/16) | open, builds on #15 |
-| Game store, CPU speed, extended covers, WiFi list, and the rest of the table above | not submitted | fork only for now |
+| RetroStone2 Pro storage (eMMC, M.2, starter card), game covers, multi-disc games, memory speed | [#12](https://github.com/PaddleStroke/RetroStoneOS/pull/12) | **merged** 2026-10-23 |
+| Bluetooth: controller battery and code message, keyboards and mice, headphones (first version) | [#19](https://github.com/PaddleStroke/RetroStoneOS/pull/19) | **merged** 2026-11-23, in 0.1.5 |
+| RetroStone2 Bluetooth: its own address, an exact clock, headphone pairing | [#22](https://github.com/PaddleStroke/RetroStoneOS/pull/22) | **merged** 2026-12-23, in 0.1.6 |
+| Native games and Ports: the launcher, `rsos-gamepad`, six N64 ports, one Ports list, N64 and GameCube pads, HDMI for ports, the game store | [#14](https://github.com/PaddleStroke/RetroStoneOS/pull/14) | open |
+| CPU speed, extended covers, WiFi list | not submitted | fork only for now |
+| *Faster and lighter*, *Movies* | not submitted | first to be tested in the fork |
+
+(#15 and #16 were folded into #14, and #20 into #19: one pull request per feature.)
 
 When something is merged upstream, it leaves this page's "fork only" list and comes to the fork with the next sync.
 
 ## Installing, updating and switching
 
 - **Fork builds** are on this repository's [Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases), named like
-  `0.1.5 pro-storage build 30`. An installed fork updates over the air from these releases (Settings > System update).
+  `0.1.5 pro-storage build 33`. An installed fork updates over the air from these releases (Settings > System update).
 - **Official builds** update from the official releases. The two projects sign their updates with different keys, so an
   installed system only accepts updates from the project it came from.
 - **To switch** either way, flash the other project's image to the SD card. Games and saves on the `RETROSTONE`
@@ -58,7 +80,7 @@ When something is merged upstream, it leaves this page's "fork only" list and co
 - Each feature lives on its own branch off `main`, so it can be sent upstream as a pull request.
 - `pro-storage` is the branch the fork's releases are built from: all the feature branches merged together.
 - The official `main` is merged into `pro-storage` after each official change, so the fork stays on the current
-  official base.
+  official base. Still to come: official 0.1.6.
 - Most fork-only code is in new files (`ports/`, the store scripts, `docs/store-ports.md`) so it does not collide with
   official changes.
 

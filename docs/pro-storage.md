@@ -108,6 +108,9 @@ the A20 and added SPI flash to their boards. So:
   or the SATA controller (`1c18000.sata`) is enabled, or the system is not on the microSD. The menu does not run
   `rsos-storage refresh` when it starts: it polls `/sys/block` every 10 s (a card or drive that comes or goes runs
   a refresh), and Settings > Storage runs one when it opens.
+* **No request sorting on the M.2 drive** (after 0.1.5.33): when it is mounted and says it does not rotate, its I/O
+  scheduler is set to `none`. The cards keep `mq-deadline`. Not measured on a console yet
+  ([efficiency.md](efficiency.md#storage)).
 * **Diagnostics**, by hand (support): `rsos-storage report` writes `rsos/logs/emmc-report.txt` (the eMMC's boot
   loader, partitions, U-Boot environment, EXT_CSD boot registers, the logs a start from it left) and the AXP209
   data registers: U-Boot patch 0003 writes REG0E/0F = `5a e1` (SPL) / `5a e2` (U-Boot proper) when it runs from

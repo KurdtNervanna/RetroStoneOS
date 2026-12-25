@@ -1,0 +1,37 @@
+From: RetroStoneOS <noreply@retrostoneos>
+Subject: [PATCH] glide64: keep the shade of far triangles on 16-bit GPUs
+
+The vertex shader hands over the shade multiplied by W, and W itself; the
+fragment shader divides. The Mali-400's fragment processor has 16-bit
+floats only, highp or not: above W = 16384 the reciprocal is smaller than
+the smallest one it can hold and becomes 0, and so does the shade. What
+is far away was black: the background and the buttons of Super Mario 64's
+file selection, the sky and the skyline of San Francisco Rush 2049.
+
+Both factors now carry a sixteenth of W. The quotient is the same, and
+the range covers W from 0.25 (for a shade of 1/255) to 262144.
+
+Signed-off-by: RetroStoneOS
+---
+--- a/mupen64plus-video-glide64/src/Glitch64/glitch64_combiner.c
++++ b/mupen64plus-video-glide64/src/Glitch64/glitch64_combiner.c
+@@ -142,7 +142,9 @@
+ 
+ /* The shade, and the clip W it is multiplied by: the RDP steps the shade
+  * evenly across the screen, so the GPU's perspective correction is undone
+- * (vFrontColor, below). */
++ * (vFrontColor, below). Both carry a sixteenth of it: a fragment shader
++ * with 16-bit floats has no 1/W for a W above 16384, and the shade of
++ * what is that far away came out as 0. */
+ #define SHADER_VARYING \
+ "varying highp vec4 vFrontColorW; \n" \
+ "varying highp float vColorW;     \n" \
+@@ -407,7 +409,7 @@
+ "  gl_Position.z = aPosition.z / Z_MAX;                                       \n"
+ "  gl_Position.w = 1.0;                                                     \n"
+ "  gl_Position /= q;                                                        \n"
+-"  vColorW = 1.0 / q;                                                     \n"
++"  vColorW = 0.0625 / q;                                                  \n"
+ "  vFrontColorW = aColor.bgra * vColorW;                                  \n"
+ "\n"
+ "  vTexCoord[0] = vec4(aMultiTexCoord0.xy / q / textureSizes.xy,0,1);     \n"

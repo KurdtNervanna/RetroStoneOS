@@ -411,6 +411,10 @@ Kernel time 0 -> logo was 1.13 s; power-on -> logo about 2 s.
   fragment. The uncompressed image went from 14.45 MB to 13.16 MB. `HZ=1000` so that the boot path's sleeps and
   polls (rootwait polls every 5 ms: 10-20 ms at `HZ=100`) have 1 ms
   granularity.
+- **Faster kernel** (`linux.fragment`, "Speed" section, after 0.1.5.33): no driver for an outer cache the A20 does not
+  have, `NR_CPUS=2`, jump labels, and the whole kernel in the compact Thumb-2 form (`CONFIG_THUMB2_KERNEL`). The code
+  shrinks from 7 to 5 MB; system calls and card reads take up to 27 % less work in the simulator. Not run on a console
+  yet; measurements and how to undo it: [efficiency.md](efficiency.md#kernel).
 - **Asynchronous probes**: `driver_async_probe=dw-apb-uart,musb-sunxi,sun4i-ts`
   on the kernel command line (the UARTs took 55 ms in the probe cascade that
   leads to the SD card). EHCI/OHCI and sunxi-mmc probe asynchronously already.

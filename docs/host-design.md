@@ -296,7 +296,8 @@ Shipped defaults (`src/host/coreopts/`): picodrive 6-button pad + dynarec; pcsx_
 resolution off, frameskip off (per game: `auto`, which works with the audio buffer status callback), BIOS logo off;
 gpsp dynarec; parallel_n64 rice, accuracy low, HLE RSP, dynarec, 320x240, frameskip auto, Count Per Op from the ROM
 database (the same as the package `[options]`; docs/cores.md "N64 performance"); mame2003_plus skips the disclaimer
-and warnings. `n64.bench.ini` is the benchmark plan (section 18). Requirement doc note: `docs/requirements.md` 1.2 names the user dir
+and warnings; snes9x2010 draws its picture on the second CPU core (`snes9x_2010_threaded_ppu`, docs/efficiency.md
+"SNES: the second CPU core"). `n64.bench.ini` is the benchmark plan (section 18). Requirement doc note: `docs/requirements.md` 1.2 names the user dir
 `/data/rsos/options/`; this implementation uses `/data/rsos/coreopts/` as the task specified.
 
 ## 6. Content, BIOS, core choice

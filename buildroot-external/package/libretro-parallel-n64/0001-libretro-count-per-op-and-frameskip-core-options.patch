@@ -11,17 +11,15 @@ Cortex-A7 with a Mali-400 both are the main speed levers:
   (the DP interrupt is raised instead) and its UpdateScreen is not
   forwarded, so the frontend gets a dupe. Decided at each VI origin
   change; auto follows the frontend's audio buffer status callback.
-- update_variables(startup): the "auto" GFX plugin test had no braces
-  and swallowed the gln64 test that follows it.
 
 Signed-off-by: RetroStoneOS
 ---
 diff -ruN a/libretro/libretro.c b/libretro/libretro.c
---- a/libretro/libretro.c	2026-09-27 09:12:21.946201377 +0200
-+++ b/libretro/libretro.c	2026-09-27 09:12:21.946422370 +0200
-@@ -1596,6 +1596,18 @@
-    return 0; /* "None" or unrecognized */
- }
+--- a/libretro/libretro.c
++++ b/libretro/libretro.c
+@@ -2859,6 +2859,18 @@
+ unsigned libretro_vr_aim_dirs(int port) { return 0; }
+ #endif /* HAVE_GLIDEN64 */
  
 +/* RetroStoneOS: frameskip state lives in plugin.c. */
 +extern int rsos_frameskip_mode;
@@ -38,7 +36,7 @@ diff -ruN a/libretro/libretro.c b/libretro/libretro.c
  void update_variables(bool startup)
  {
     struct retro_variable var;
-@@ -1676,8 +1688,32 @@
+@@ -2939,8 +2951,32 @@
  	  goldeneye_tlb_hack = 1;
  	  if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &ddvar) && ddvar.value)
  		  goldeneye_tlb_hack = !strcmp(ddvar.value, "enabled");
@@ -71,23 +69,11 @@ diff -ruN a/libretro/libretro.c b/libretro/libretro.c
  #if defined(HAVE_PARALLEL)
     var.key = "parallel-n64-parallel-rdp-synchronous";
     var.value = NULL;
-@@ -1847,8 +1883,10 @@
-       if (var.value)
-       {
- #if defined(HAVE_GLN64) || defined(HAVE_GLIDEN64) || defined(HAVE_RICE) || defined(HAVE_GLIDE64) || defined(HAVE_THR_AL) || defined(HAVE_PARALLEL)
--         // TODO: This logic seems wrong?
-+         /* RetroStoneOS: without braces, "auto" guarded the gln64 test
-+          * below, so a gln64 choice was never applied here. */
-          if (!strcmp(var.value, "auto"))
-+            core_settings_autoselect_gfx_plugin();
- #ifdef HAVE_GLN64
-          if (!strcmp(var.value, "gln64"))
-             gfx_plugin = GFX_GLN64;
 diff -ruN a/libretro/libretro_core_options.h b/libretro/libretro_core_options.h
---- a/libretro/libretro_core_options.h	2026-09-27 09:12:21.944809645 +0200
-+++ b/libretro/libretro_core_options.h	2026-09-27 09:12:21.945993629 +0200
-@@ -1216,6 +1216,42 @@
-         "auto"
+--- a/libretro/libretro_core_options.h
++++ b/libretro/libretro_core_options.h
+@@ -1584,6 +1584,42 @@
+         "none"
      },
      {
 +        /* RetroStoneOS: the ROM database value was the only source. */
@@ -96,7 +82,7 @@ diff -ruN a/libretro/libretro_core_options.h b/libretro/libretro_core_options.h
 +        NULL,
 +        "CPU cycles counted per emulated instruction. 0 uses the game database (2 for most games). 3 gives the game fewer cycles per frame, so the emulator does less work: faster on weak hardware, but a game that was already busy slows down in-game, and a few games break.",
 +        NULL,
-+        NULL,
++        "system",
 +        {
 +            { "0", "Database" },
 +            { "1", NULL },
@@ -114,7 +100,7 @@ diff -ruN a/libretro/libretro_core_options.h b/libretro/libretro_core_options.h
 +        NULL,
 +        "Skip whole game frames: their display lists are not drawn at all, which saves the renderer's CPU work and the GPU work. N skips N frames out of N+1. Auto skips (at most 3 in a row) while the frontend reports its audio buffer below 40 %. The screen keeps the previous frame; game speed and sound are unchanged.",
 +        NULL,
-+        NULL,
++        "video",
 +        {
 +            { "0", "Off" },
 +            { "1", NULL },
@@ -130,9 +116,9 @@ diff -ruN a/libretro/libretro_core_options.h b/libretro/libretro_core_options.h
          "Independent C-button Controls",
          NULL,
 diff -ruN a/mupen64plus-core/src/plugin/plugin.c b/mupen64plus-core/src/plugin/plugin.c
---- a/mupen64plus-core/src/plugin/plugin.c	2026-09-27 09:12:21.947917239 +0200
-+++ b/mupen64plus-core/src/plugin/plugin.c	2026-09-27 09:12:21.949376331 +0200
-@@ -413,6 +413,73 @@
+--- a/mupen64plus-core/src/plugin/plugin.c
++++ b/mupen64plus-core/src/plugin/plugin.c
+@@ -414,6 +414,73 @@
  enum rdp_plugin_type current_rdp_type = RDP_PLUGIN_NONE;
  enum rsp_plugin_type current_rsp_type = RSP_PLUGIN_NONE;
  
@@ -206,7 +192,7 @@ diff -ruN a/mupen64plus-core/src/plugin/plugin.c b/mupen64plus-core/src/plugin/p
  /* global functions */
  void plugin_connect_all()
  {
-@@ -455,6 +522,16 @@
+@@ -456,6 +523,16 @@
           break;
      }
  

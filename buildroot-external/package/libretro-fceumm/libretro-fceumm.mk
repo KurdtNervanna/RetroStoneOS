@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# libretro/libretro-fceumm master, 2026-08-22
-LIBRETRO_FCEUMM_VERSION = 236ccdfc911e84c60fea6b9d0699c2d440a8de14
+# libretro/libretro-fceumm master, 2026-11-22
+LIBRETRO_FCEUMM_VERSION = fb919fb6fa881aaa6279b765d480220579e5c606
 LIBRETRO_FCEUMM_SITE = $(call github,libretro,libretro-fceumm,$(LIBRETRO_FCEUMM_VERSION))
 LIBRETRO_FCEUMM_LICENSE = GPL-2.0+
 LIBRETRO_FCEUMM_LICENSE_FILES = Copying
@@ -22,13 +22,19 @@ LIBRETRO_FCEUMM_LICENSE_FILES = Copying
 LIBRETRO_FCEUMM_PLATFORM = \
 	$(call rsos-libretro-select,arm=armv-neon-hardfloat aarch64-a72=rpi4_64 aarch64-a53=rpi3_64 default=unix)
 
+# -O3, compact code and direct access to its own data: 5 % less work per
+# frame than the Makefile's -O2 -marm, same picture and sound
+# (docs/efficiency.md)
+LIBRETRO_FCEUMM_TUNE = -O3 $(RSOS_LIBRETRO_COMPACT) $(RSOS_LIBRETRO_LOCAL)
+
 LIBRETRO_FCEUMM_MAKE_OPTS = \
 	platform=$(LIBRETRO_FCEUMM_PLATFORM)$(if $(BR2_arm),, WANT_32BPP=0) \
-	CC="$(TARGET_CC)" \
+	CC="$(RSOS_LIBRETRO_CC)" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_FCEUMM_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) \
+		$(call rsos-libretro-last,$(LIBRETRO_FCEUMM_TUNE)) \
 		$(MAKE) -C $(@D) -f Makefile.libretro $(LIBRETRO_FCEUMM_MAKE_OPTS)
 endef
 
