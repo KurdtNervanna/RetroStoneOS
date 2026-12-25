@@ -60,9 +60,9 @@ Only in the game store so far (Settings > Game store; their build scripts are no
   game always renders 640x480; the display engine scales it, so it never sees a resolution change. The sound
   follows the picture: the TV's sound while the game is on HDMI, the speaker when it is not.
 * **A real N64 pad** plays like the built-in buttons in every port: each port has a `<name>.layout` file next to its
-  launch script (in this folder, and in [RetroStone-Ports](https://github.com/KurdtNervanna/RetroStone-Ports) for
-  Perfect Dark and Smash 64) that says which control the game reads for each N64 function. Edit it on the card to
-  change it; see [docs/native-games.md](../docs/native-games.md), "Layouts".
+  launch script (in this folder; those of Perfect Dark and Smash 64 come with the game from the store) that says
+  which control the game reads for each N64 function. Edit it on the card to change it; see
+  [docs/native-games.md](../docs/native-games.md), "Layouts".
 
 ## Other N64 PC ports: can they run here?
 
