@@ -3,7 +3,7 @@
 [Starship](https://github.com/HarbourMasters/Starship) is the PC port of the Star Fox 64 decompilation, built on
 HarbourMasters' [libultraship](https://github.com/Kenix3/libultraship). libultraship draws with OpenGL 3.0 or
 OpenGL ES 3.0; the RetroStone2's Mali-400 only has **OpenGL ES 2.0**. This folder adds an OpenGL ES 2.0 mode to
-libultraship (`USE_GLES2`) and builds Starship for the console as a native game (docs/native-games.md).
+libultraship (`USE_GLES2`) and builds Starship for the console as a native game ([docs/native-games.md](../../docs/native-games.md)).
 
 **Nothing from the game is in this repository, the OS images or the updates.** As for Super Mario 64, the game's
 data comes from **your own ROM** on your PC (Star Fox 64 US 1.1, `.z64`, SHA-1
@@ -64,8 +64,8 @@ It clones Starship at the fixed commit into `~/rsos/starship-work`, applies `sta
 ~/my-ports/roms/native/starship/   Starship, sf64.o2r, starship.o2r, gamecontrollerdb.txt
 ```
 
-Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Native games > Star Fox 64**.
+Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Ports > Star Fox 64**.
 Settings and saves stay in `roms/native/starship/` (`SHIP_HOME`). **Select + Start** quits at once, as in the
 emulators. **Start** skips a level's opening scene, also on a planet not cleared yet (the N64 game allows it only
 after a clear; the `gSkipAnyIntro` setting at 0 in `starship.cfg.json` brings that back).
-The console needs a RetroStoneOS with Native games, the port libraries and `rsos-gamepad`.
+The console needs a RetroStoneOS with Ports, the port libraries and `rsos-gamepad`.

@@ -6,6 +6,7 @@ the console's own program files in a simulated Cortex-A7. The emulators were the
 ([Results on the console](#results-on-the-console)); [Test on the console](#test-on-the-console) lists what is left.
 
 - [Summary](#summary)
+- [Every change in one list](#every-change-in-one-list)
 - [How it was measured](#how-it-was-measured)
 - [Results on the console](#results-on-the-console)
 - [Compatibility](#compatibility)
@@ -48,6 +49,37 @@ same speed ([Nintendo 64](#nintendo-64)). Also: 2 MB more free memory (kernel), 
 
 "Less work" is not "more frames": a game that already runs at full speed stays at 60 frames per second. It leaves the
 CPU idle for longer (battery, heat, no sound drop-outs), and helps where a game was just too slow.
+
+## Every change in one list
+
+All changes against version 33 and how far each one was tried. **Console**: real games on a RetroStone2 Pro, the new
+emulator started from memory next to version 33. **Simulator**: the finished files on a PC, with a small test program.
+**The finished image itself has not run on a console yet**, so the rows from "Kernel" on wait for the test on a spare
+card ([Test on the console](#test-on-the-console)).
+
+| Change | Where | Tried | Details, undo |
+|---|---|---|---|
+| NES: new fceumm, compiler settings | `libretro-fceumm` | console, 751 games | [versions](#emulators-versions), [compiler](#emulators-compiler-settings) |
+| Game Boy, Game Boy Color: compiler settings | `libretro-gambatte` | console, 952 games | [compiler](#emulators-compiler-settings) |
+| SNES (default): compiler settings | `libretro-snes9x2005` | console, 421 games | [compiler](#emulators-compiler-settings) |
+| SNES (Snes9x 2010): new version, compiler settings, second CPU core | `libretro-snes9x2010`, `coreopts/snes9x2010.ini` | console, 157 games | [second core](#snes-the-second-cpu-core) |
+| Nintendo 64: new parallel_n64 with four patches | `libretro-parallel-n64` | console, 223 games | [Nintendo 64](#nintendo-64) |
+| Master System, Game Gear (Gearsystem): new version | `libretro-gearsystem` | simulator | [versions](#emulators-versions) |
+| Amstrad CPC, MSX: new versions, compiler settings | `libretro-cap32`, `libretro-bluemsx` | simulator | [versions](#emulators-versions), [compiler](#emulators-compiler-settings) |
+| SuperGrafx, Commodore 64: compiler settings | `libretro-beetle-supergrafx`, `libretro-vice` | simulator | [compiler](#emulators-compiler-settings) |
+| Game Boy Advance: new version (a hang repaired) | `libretro-gpsp` | simulator | [versions](#emulators-versions) |
+| Arcade: MAME version with repaired save states | `libretro-mame2003-plus` | not run | [versions](#emulators-versions) |
+| Kernel: unused parts off, two cores, compact code | `linux.fragment` | simulator | [Kernel](#kernel) |
+| At most 64 MB waiting to be written | `rcS` | not measured | [Storage](#storage) |
+| M.2 drive without request sorting | `rsos-storage` | not measured | [Storage](#storage) |
+| The menu gives memory back before a game | `frontend/src/ui/ui.c` | not measured | [The menu](#the-menu-and-the-game-host) |
+
+Added for this work: `package/rsos-cc-last.sh` with `package/libretro-common.mk` (compiler options per emulator) and
+`board/retrostone2/tools/core-compare.sh` (old against new emulator on the console).
+
+Tried and taken back or left out: the newest PlayStation emulator
+([why](#playstation-the-update-was-taken-back)), nine other emulator updates ([list](#emulators-versions)) and the ideas
+in [Looked at and left alone](#looked-at-and-left-alone).
 
 ## How it was measured
 
@@ -419,7 +451,7 @@ copying and scanning the game folders.
 
 - **Memory back before a game** (`ui.c`, `malloc_trim()` in `launch_req()`): the menu stays in memory while a game runs.
   What it has freed now goes back to the system. The cover pictures are kept, so coming back is as fast as before. How
-  much it is depends on the game list; not measured yet.
+  much it is depends on the game list; not measured yet. Undo: remove the `malloc_trim(0)` line.
 - **Per frame, the host itself is cheap.** Converting the sound to 48 kHz takes 0.15 M instructions of the 16 M a frame
   has (1 %). The picture goes to the screen buffer once, as it is, or straight from the emulator where that is
   possible; the display hardware scales it. Nothing to gain here.

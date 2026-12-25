@@ -372,7 +372,8 @@ background part starts only once the menu is up and every list is in (`ui_lists_
 path: the first frame and the boot logs are unchanged, below), and waits 250 ms after every button (an input burst
 goes first). The worker is paused while a game runs (`launch_req()`, `ui_pause_background()`), and quiesced (queue
 dropped, the running job waited for) before anything it reads goes: theme or language switch, size change, carousel
-rebuild, a theme freed by the loader, exit.
+rebuild, a theme freed by the loader, exit. Before a game starts, `launch_req()` also hands the memory the menu has
+freed back to the system (`malloc_trim()`); the picture cache stays, for a fast return.
 
 **A frame never waits.** The first frame at boot builds what it shows, as before (nothing else is up yet); from
 then on a frame builds nothing: a backdrop not there yet is a flat field of the neighbouring backdrop's average

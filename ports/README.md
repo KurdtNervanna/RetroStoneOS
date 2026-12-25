@@ -30,6 +30,9 @@ to yourself: never upload it, share it or put it in a release.
 
 ## Available ports
 
+These can be built from this folder. All but the first are in the [game store](../docs/store-ports.md) too, in the same
+form; the store's Super Mario 64 is a newer build ([sm64ex](https://github.com/sm64pc/sm64ex)).
+
 | Game | Folder | Port | Status on the RetroStone2 |
 |---|---|---|---|
 | Super Mario 64 | [sm64](sm64/README.md) | [sm64-port](https://github.com/sm64-port/sm64-port) | **Works**: full speed, built-in controls, analog stick (Pro) or D-pad |
@@ -38,6 +41,14 @@ to yourself: never upload it, share it or put it in a release.
 | The Legend of Zelda: Ocarina of Time | [soh](soh/README.md) | [Ship of Harkinian](https://github.com/HarbourMasters/Shipwright) 9.3.1 + a GLES2 libultraship | **Works**: menus, 3D, sound, saves; a little slowdown in busy places |
 | GoldenEye 007 | [goldeneye](goldeneye/README.md) | [Project Midas](https://github.com/murkantor/Project-Midas) + a GLES2 fast3d renderer | **Works**: intro, menus, levels, sound; 30 fps in light areas, 10-15 in busy views |
 | The Legend of Zelda: Majora's Mask | [2ship](2ship/README.md) | [2Ship2Harkinian](https://github.com/HarbourMasters/2ship2harkinian) + a GLES2 libultraship | **Works**: 3D, music and sound, at the game's own 20 fps in most places |
+
+Only in the game store so far (Settings > Game store; their build scripts are not in this folder):
+
+| Game | Port | Your ROM | Status on the RetroStone2 |
+|---|---|---|---|
+| Perfect Dark | [perfect_dark](https://github.com/fgsfdsfgs/perfect_dark) + a GLES2 fast3d renderer | US 1.1 | **Works**: menus, saves, levels; around 40-47 fps on the first level |
+| Super Smash Bros. | [BattleShip](https://github.com/JRickey/BattleShip) + a GLES2 libultraship | US | **Runs**: intro, title, menus; full game speed with frame skip (26-40 fps drawn); whole matches not played yet |
+| Earth 64 (real places as Super Mario 64 levels; comes with New York) | [Earth 64](https://github.com/supermochi64/earth64) on the Super Mario 64 engine | Super Mario 64 US | **Works**: a 10 x 10 km city (Vienna) measured at 30 fps |
 
 ## HDMI, pads and the Ports list
 
@@ -62,7 +73,7 @@ Cortex-A7 cores at 960-1056 MHz. That decides which ports can work:
 |---|---|---|---|
 | sm64-port's renderer (Fast3D, GLSL 1.10 / ES 1.00) | Super Mario 64 (sm64-port, sm64ex) | OpenGL 2.1 / **ES 2.0** | **Yes** (Super Mario 64 works) |
 | [libultraship](https://github.com/Kenix3/libultraship) (HarbourMasters) | Star Fox 64 ([Starship](https://github.com/HarbourMasters/Starship)), Ocarina of Time ([Ship of Harkinian](https://github.com/HarbourMasters/Shipwright)), Majora's Mask ([2Ship2Harkinian](https://github.com/HarbourMasters/2ship2harkinian)), Mario Kart 64 ([SpaghettiKart](https://github.com/HarbourMasters/SpaghettiKart)), [Ghostship](https://github.com/HarbourMasters/Ghostship), Banjo-Kazooie ([Lighthouse](https://github.com/HarbourMasters/Lighthouse)), Paper Mario ([PaperBoat](https://github.com/HarbourMasters/PaperBoat)) | OpenGL 3.0 (GLSL 1.30) or **ES 3.0** | **Yes with the GLES2 mode** in these patches (Star Fox 64, Ocarina of Time, Majora's Mask and Mario Kart 64 work); ports on the newest libultraship also need SDL3 |
-| The [Perfect Dark port](https://github.com/fgsfdsfgs/perfect_dark)'s fast3d (also in [Project Midas](https://github.com/murkantor/Project-Midas)) | Perfect Dark, GoldenEye 007 | OpenGL 3.0 / ES 3.0 | **Yes with the GLES2 mode** in [goldeneye](goldeneye/README.md) (GoldenEye works); Perfect Dark would need the same changes |
+| The [Perfect Dark port](https://github.com/fgsfdsfgs/perfect_dark)'s fast3d (also in [Project Midas](https://github.com/murkantor/Project-Midas)) | Perfect Dark, GoldenEye 007 | OpenGL 3.0 / ES 3.0 | **Yes with the GLES2 mode** in [goldeneye](goldeneye/README.md) (GoldenEye works; Perfect Dark, in the game store, has the same changes) |
 | N64 Recompiled (RT64) | Zelda 64 Recomp, Banjo: Recompiled, DK64, Star Fox 64 Recomp, ... | Vulkan / Direct3D 12 | **No**: the Mali-400 has neither |
 
 ### libultraship on OpenGL ES 2.0
@@ -78,7 +89,7 @@ Harkinian's, plus fewer draw calls) and [2ship/libultraship-gles2.patch](2ship/l
 
 ## Making a new port
 
-A native game is any ARM program with a launch script in `roms/native/` (docs/native-games.md). For an SDL2 port:
+A native game is any ARM program with a launch script in `roms/native/` ([docs/native-games.md](../docs/native-games.md)). For an SDL2 port:
 build it with the RetroStoneOS cross compiler (`~/rsos/output/host/bin/arm-linux-`) against the staging
 libraries (`~/rsos/output/staging`), use GLES2 for 3D, and either start `rsos-gamepad` for the built-in controls
 as one SDL gamepad (`starship/Star Fox 64.sh`) or read them from `/dev/input` yourself (three devices:

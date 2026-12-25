@@ -4,7 +4,7 @@
 decompilation, built on HarbourMasters' [libultraship](https://github.com/Kenix3/libultraship), like Star Fox 64
 and Ocarina of Time ([../starship](../starship/README.md), [../soh](../soh/README.md)). This folder adds the same
 OpenGL ES 2.0 mode to SpaghettiKart's libultraship and builds the game for the console as a native game
-(docs/native-games.md).
+([docs/native-games.md](../../docs/native-games.md)).
 
 **Nothing from the game is in this repository, the OS images or the updates.** The game's data comes from **your
 own ROM** on your PC and stays yours. SpaghettiKart takes one ROM only: **Mario Kart 64 (US)**, SHA-1
@@ -27,9 +27,9 @@ writes:
 ~/my-ports/roms/native/spaghettikart/   Spaghettify, mk64.o2r, spaghetti.o2r, config.yml, yamls/, meta/
 ```
 
-Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Native games > Mario Kart
+Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Ports > Mario Kart
 64**. Settings and saves stay in `roms/native/spaghettikart/` (`SHIP_HOME`). Hold **Select + Start** for a
-second to go back to the menu. The console needs a RetroStoneOS with Native games, the port libraries and
+second to go back to the menu. The console needs a RetroStoneOS with Ports, the port libraries and
 `rsos-gamepad`.
 
 ## Controls
