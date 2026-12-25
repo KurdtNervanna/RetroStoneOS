@@ -492,7 +492,10 @@ it uses to keep game files in memory, which is what makes loading fast.
 - The release 0.1.6.34 (this work, the movie player and the official 0.1.6 together): all 17 groups again, with the same
   result. Its finished image starts on an emulated board (`board/retrostone2/tests/boot-qemu-test.sh`), from a fresh
   card and from the second slot with the data of version 33: no kernel error, the folders and saves are there, the video
-  chip's driver loads, mpv starts. Version 33 accepts the signed update package.
+  chip's driver loads, mpv starts, the 38 small games, Doom and a Game Boy game run, and the same games take the same
+  time as in version 33 (within 1 %; QEMU with `-icount`, without it a busy PC makes both versions stop for up to a
+  minute). Version 33's own updater installs the signed package on card files and switches to the new slot; an
+  installation cut off half-way leaves version 33 as it was.
 - Not run: the two tests that need administrator rights on the PC (`data-partition-test.sh`, `update-ab-test.sh`) and
   the U-Boot slot test; the partitions, the updater and the boot loader were not changed.
 
