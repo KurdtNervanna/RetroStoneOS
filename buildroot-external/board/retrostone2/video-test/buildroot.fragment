@@ -1,0 +1,8 @@
+# Added to retrostone2_release_defconfig by build.sh (docs/video-test.md)
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_RETROSTONE_PATH)/board/retrostone2/linux.fragment $(BR2_EXTERNAL_RETROSTONE_PATH)/board/retrostone2/linux-patches.fragment $(BR2_EXTERNAL_RETROSTONE_PATH)/board/retrostone2/video-test/linux.fragment"
+BR2_PACKAGE_FFMPEG=y
+BR2_PACKAGE_FFMPEG_GPL=y
+BR2_PACKAGE_FFMPEG_FFMPEG=y
+BR2_PACKAGE_FFMPEG_SWSCALE=y
+BR2_PACKAGE_MPV=y
+BR2_PACKAGE_RSOS_VIDEO_TEST=y

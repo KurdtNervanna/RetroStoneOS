@@ -1,0 +1,14 @@
+config BR2_PACKAGE_RSOS_VIDEO_TEST
+	bool "rsos-video-test"
+	depends on BR2_PACKAGE_RSOS_HOMEBREW # rsos-seed-homebrew copies it
+	depends on BR2_PACKAGE_MPV
+	help
+	  Experiment (docs/video-test.md): "Video Test" in Ports plays
+	  generated clips with the A20 video engine and in software, and
+	  writes the results to the SD card. Not for release images.
+
+config BR2_PACKAGE_RSOS_VIDEO_TEST_CLIPS
+	string "folder with the generated clips"
+	depends on BR2_PACKAGE_RSOS_VIDEO_TEST
+	help
+	  Made by board/retrostone2/video-test/make-clips.sh.

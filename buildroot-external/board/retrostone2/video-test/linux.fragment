@@ -1,0 +1,12 @@
+# Video test (docs/video-test.md): the A20 video engine (H.264, MPEG-2, VP8).
+# Modules: nothing loads them at boot, the test script runs "modprobe
+# sunxi-cedrus". Merged after linux.fragment, which turns media support off.
+CONFIG_MEDIA_SUPPORT=m
+CONFIG_MEDIA_SUPPORT_FILTER=y
+CONFIG_MEDIA_PLATFORM_SUPPORT=y
+CONFIG_V4L_MEM2MEM_DRIVERS=y
+CONFIG_VIDEO_DEV=m
+CONFIG_STAGING=y
+CONFIG_STAGING_MEDIA=y
+CONFIG_VIDEO_SUNXI=y
+CONFIG_VIDEO_SUNXI_CEDRUS=m
