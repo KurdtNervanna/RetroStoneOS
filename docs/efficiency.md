@@ -1,9 +1,11 @@
 # Efficiency: speed, memory, stability
 
 What was changed to make RetroStoneOS do the same with less work, how each change was measured, how to undo it, and
-what was tried and left out. Starting point: version 0.1.5.33 (`8ce2290`). Each change was measured on a PC that runs
-the console's own program files in a simulated Cortex-A7. The emulators were then timed on the console itself
-([Results on the console](#results-on-the-console)); [Test on the console](#test-on-the-console) lists what is left.
+what was tried and left out. Starting point: version 0.1.5.33 (`8ce2290`); released in 0.1.6.34.
+
+Each change was measured on a PC that runs the console's own program files in a simulated Cortex-A7. The emulators were
+then timed on the console itself ([Results on the console](#results-on-the-console));
+[Test on the console](#test-on-the-console) lists what is left.
 
 - [Summary](#summary)
 - [Every change in one list](#every-change-in-one-list)
@@ -54,8 +56,8 @@ CPU idle for longer (battery, heat, no sound drop-outs), and helps where a game 
 
 All changes against version 33 and how far each one was tried. **Console**: real games on a RetroStone2 Pro, the new
 emulator started from memory next to version 33. **Simulator**: the finished files on a PC, with a small test program.
-**The finished image itself has not run on a console yet**, so the rows from "Kernel" on wait for the test on a spare
-card ([Test on the console](#test-on-the-console)).
+**The finished image itself had not run on a console when 0.1.6.34 was published**, so the rows from "Kernel" on still
+need a look on real hardware ([Test on the console](#test-on-the-console)).
 
 | Change | Where | Tried | Details, undo |
 |---|---|---|---|

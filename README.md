@@ -11,9 +11,9 @@ layer cake, and every setting lives in one menu.
 > **This fork** ([KurdtNervanna/RetroStoneOS](https://github.com/KurdtNervanna/RetroStoneOS), branch `pro-storage`) is
 > the official system with new features for the **RetroStone2**, tried here first. It adds **Ports**: Doom, Cave Story
 > and native N64 PC ports (**Super Mario 64**, **Ocarina of Time**, **Majora's Mask**, **Star Fox 64**, **Mario Kart
-> 64**, **GoldenEye 007**, **Perfect Dark**, **Smash 64**) running on the RetroStone2's GPU, in one menu list, and a
-> **[game store](docs/store-ports.md)** that installs them from your own ROM. More in
-> [What this fork adds](#what-this-fork-adds).
+> 64**, **GoldenEye 007**, **Perfect Dark**, **Smash 64**) running on the RetroStone2's GPU, in one menu list, a
+> **[game store](docs/store-ports.md)** that installs them from your own ROM, **[Movies](docs/movies.md)** and faster
+> emulators. More in [What this fork adds](#what-this-fork-adds).
 > Its [Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases) update over the air (Settings > System
 > update). The official RetroStoneOS is [PaddleStroke/RetroStoneOS](https://github.com/PaddleStroke/RetroStoneOS).
 > **What is different from the official image, and what has been sent upstream: [FORK.md](FORK.md).**
@@ -92,6 +92,8 @@ layer cake, and every setting lives in one menu.
 - **Game store** (Settings > Game store): installs N64 ports built for this console and makes the game's data on the
   console from **your own ROM** ([docs/store-ports.md](docs/store-ports.md)). Or build a port on your PC:
   **[how to get native ports](ports/README.md)**.
+- **Movies**: films and videos in a section of their own, played by the console's video chip up to 1080p, on its screen
+  or a TV, with subtitles, posters and descriptions, going on where you stopped ([docs/movies.md](docs/movies.md)).
 - **CPU speed** (Settings > Power): 1008 or 1056 MHz, with a safe trial that falls back by itself
   ([docs/pro-storage.md](docs/pro-storage.md#cpu-speed-settings--power--cpu-speed-and-speed)).
 - **Game covers**: title screens or box art, better matching, and *Choose cover* for a single game.
@@ -101,8 +103,9 @@ layer cake, and every setting lives in one menu.
 
 ## Faster and lighter
 
-The newest work, on the branch `efficiency`. **It is not in a release yet**: the emulators were tested on a console,
-the finished image with its new kernel still has to be.
+New in version **0.1.6.34** (December 2026). The emulators in the table were tested on a console with real games. The
+kernel, storage and menu changes were only checked on a PC before the release: reports are welcome in the
+[issues](https://github.com/KurdtNervanna/RetroStoneOS/issues).
 
 Speed on a RetroStone2 Pro against version 0.1.5.33, real games, as fast as the emulator can go:
 
@@ -122,7 +125,7 @@ Speed on a RetroStone2 Pro against version 0.1.5.33, real games, as fast as the 
 - **Repairs**: a hang in the Game Boy Advance emulator and 13 faults in the arcade emulator's save states. Neither was
   tried with a real game.
 - **No game was lost**: 2,124 NES, SNES, Game Boy and Game Boy Color games and 223 N64 games were compared with version
-  33. Some NES games show slightly different colours. N64 save states made with the new version do not load in version 33.
+  0.1.5.33. Some NES games show slightly different colours. N64 save states made with the new version do not load in 0.1.5.33.
 - The newest PlayStation emulator was tried and **taken back**: it crashed now and then.
 
 Every change, how it was measured and how to undo it: **[docs/efficiency.md](docs/efficiency.md)**.
