@@ -71,7 +71,7 @@ saves a text file. It refuses Windows boot/system disks and never clears the tra
 Extraction has been checked with synthetic disk images; physical card-reader access still needs testing.
 If no trace is found, first check `rsos/logs/firstboot.txt`: a successful boot exports and clears the raw
 record. Otherwise failure may precede the first-boot script, and a board-specific UART capture is required.
-The UART wiring below is for **RetroStone2**, not RetroStone1 (see [boards.md](boards.md#retrostone1)).
+The UART wiring below is for **RetroStone2**, not RetroStone1 (see [boards.md](boards.md#retrostone1-8bcraft-allwinner-h3)).
 
 ### A first boot that stays black: UART capture
 1. Wire the UART (section 0) and log the whole session to a file (PuTTY: Session > Logging > "All session output").

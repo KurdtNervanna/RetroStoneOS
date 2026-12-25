@@ -664,7 +664,10 @@ start, and no `boot.scr` at all (the bootcmd's power-off) (40 checks);
 `board/sbc-uboot/tests/boot-ab-qemu-test.sh` does the same for the Orange Pi
 script (24 checks). `board/common/tests/boot-ok-test.sh` tests `rsos-boot-ok`
 with the host `fw_setenv` on an environment image (20 checks, including the
-lock shared with the updater).
+lock shared with the updater). `board/retrostone2/tests/boot-qemu-test.sh`
+starts the finished image, with its real kernel, on QEMU's Allwinner R40 board
+(6 checks, about 90 s): two cores, SD card, system, first start. It shows
+nothing of the screen, sound, WiFi, buttons or the boot loader.
 
 **Updater contract** (implemented by `rsos-update`, docs/updates.md): write
 the new root filesystem to the inactive slot's partition (its first 64 KiB

@@ -489,6 +489,10 @@ it uses to keep game files in memory, which is what makes loading fast.
   back, the image was built again and the 60 tests of [Compatibility](#compatibility) repeated, with the same result.
   With the Nintendo 64 update it was built once more: besides the N64 emulator and its settings only version, date and
   licence list differ, so those tests were not repeated.
+- The release 0.1.6.34 (this work, the movie player and the official 0.1.6 together): all 17 groups again, with the same
+  result. Its finished image starts on an emulated board (`board/retrostone2/tests/boot-qemu-test.sh`), from a fresh
+  card and from the second slot with the data of version 33: no kernel error, the folders and saves are there, the video
+  chip's driver loads, mpv starts. Version 33 accepts the signed update package.
 - Not run: the two tests that need administrator rights on the PC (`data-partition-test.sh`, `update-ab-test.sh`) and
   the U-Boot slot test; the partitions, the updater and the boot loader were not changed.
 
