@@ -8,6 +8,8 @@ the console's own program files in a simulated Cortex-A7. The emulators were the
 - [Summary](#summary)
 - [How it was measured](#how-it-was-measured)
 - [Results on the console](#results-on-the-console)
+- [Compatibility](#compatibility)
+- [Nintendo 64](#nintendo-64)
 - [Emulators: versions](#emulators-versions)
 - [Emulators: compiler settings](#emulators-compiler-settings)
 - [SNES: the second CPU core](#snes-the-second-cpu-core)
@@ -21,8 +23,9 @@ the console's own program files in a simulated Cortex-A7. The emulators were the
 
 ## Summary
 
-Work per frame against version 33 (less is better), same picture and same sound in every row. These are the simulated
-numbers of one small test program per system. **Real games gain less**: about two thirds of it for NES, about half for
+Work per frame against version 33 (less is better), same picture and same sound of the test program in every row (real
+NES games: slightly other colours, [Compatibility](#compatibility)). These are the simulated numbers of one small test
+program per system. **Real games gain less**: about two thirds of it for NES, about half for
 Game Boy and SNES ([Results on the console](#results-on-the-console)).
 
 | System | Emulator | Work per frame | Why |
@@ -38,8 +41,9 @@ Game Boy and SNES ([Results on the console](#results-on-the-console)).
 | Commodore 64 | vice | **-7 %** | compiler settings |
 | Kernel: system calls, card reads, new processes | | **-12 to -27 %** | compact code, unused parts off |
 
-Fixes without a speed change: PlayStation, Game Boy Advance and arcade (MAME) emulators
-([Emulators: versions](#emulators-versions)). Also: 2 MB more free memory (kernel), steadier saving during big copies
+Fixes without a speed change: Game Boy Advance and arcade (MAME) emulators
+([Emulators: versions](#emulators-versions)). Nintendo 64: three more games run and several draw correctly, at about the
+same speed ([Nintendo 64](#nintendo-64)). Also: 2 MB more free memory (kernel), steadier saving during big copies
 ([Storage](#storage)).
 
 "Less work" is not "more frames": a game that already runs at full speed stays at 60 frames per second. It leaves the
@@ -94,7 +98,7 @@ to 1,200 frames, start-up included:
 | | Donkey Kong Country 2 | 74.8 | 78.4 | +5 % |
 | | Super Metroid | 74.7 | 77.6 | +4 % |
 | | Street Hockey '95 | 111.0 | 115.5 | +4 % |
-| PlayStation (pcsx_rearmed) | Oddworld: Abe's Oddysee | 335.8 | 334.6 | 0 |
+| PlayStation (pcsx_rearmed, [taken back](#playstation-the-update-was-taken-back)) | Oddworld: Abe's Oddysee | 335.8 | 334.6 | 0 |
 
 Two runs of the same emulator differed by 0.2 to 1.1 % (PlayStation: 3 %). Star Fox, Donkey Kong
 Country 2, F-Zero and Super Metroid were run once per emulator, the others in the order old, new, new, old.
@@ -112,23 +116,166 @@ Country 2, F-Zero and Super Metroid were run once per emulator, the others in th
   data).
 - Temperature after 20 minutes of this: 45 degrees C. No kernel message, no crash.
 
-Not covered: the systems without games on this console (Master System, CPC, MSX, C64, SuperGrafx, GBA, arcade), N64, the
-new kernel and the storage settings, long play, sound by ear.
+N64 has [its own section](#nintendo-64). Not covered: the systems without games on this console (Master System, CPC,
+MSX, C64, SuperGrafx, GBA, arcade), the new kernel and the storage settings, long play, sound by ear.
+
+## Compatibility
+
+Does any game behave differently? 2026-12-23, on the console, with **every** NES, SNES, Game Boy and Game Boy Color game
+on its M.2 drive. Each game ran 600 frames (10 seconds of play) in version 33's emulator and in the new one, with the
+same button presses. Every picture and every sound sample was compared. Halfway, the new emulator loaded a state saved
+by version 33's and had to continue in the same way.
+
+| System (emulator) | Games | Same | Not the same |
+|---|---|---|---|
+| NES (fceumm) | 751 | 730 | 20 colours only, 1 a few pixels (below) |
+| SNES (snes9x2005) | 421 | 421 | |
+| Game Boy (gambatte) | 502 | 502 | |
+| Game Boy Color (gambatte) | 450 | 449 | *Kirby's Tilt 'n' Tumble* starts in neither version |
+| SNES (snes9x2010, two threads) | 157 | 156 | *Super Noah's Ark 3D* starts in neither version |
+
+26 of the games (9 NES, 7 SNES, 5 Game Boy, 5 Game Boy Color) also ran for 7,200 frames (two minutes): all the same.
+Six NES and SNES games showed one still picture the whole time, so they say little.
+
+**NES colours.** The new fceumm rounds each colour to the 16-bit screen format instead of cutting it off (its commit
+`1e62abca8`), and repairs a typing error in the table for the console's colour emphasis, 0.101 instead of 0.701
+(`6ee83c6a7`). The first round (187 games) used version 33's own fceumm: 166 the same, 21 with another picture, the
+sound the same in all 187. Version 33's fceumm with only these two changes added gives the same picture as the new one
+in 20 of the 21. The other 564 games were therefore compared with that build, and all are the same. **Against version 33
+itself some of those 564 show slightly other colours too**; they were not counted. The one change that is easy to see is
+*Dash Galaxy in the Alien Asylum*: its title background is blue as it should be, not nearly black.
+
+***Guerrilla War* (NES)** is the only difference that is not explained by colours: 5 pixels on one line in 2 of 600
+pictures. It comes from the new picture unit; which of the two is right is not known.
+
+**The emulators that did not change.** 61 of the 74 emulator and built-in game files are byte for byte those of version
+33. pcsx_rearmed differs in its build date only.
+
+**The whole new system in the simulator.** The new image with the new kernel against version 33 with its own, 60 tests
+(every emulator with a test program, and the built-in games): 59 the same in picture and sound, no kernel complaint. The
+PlayStation picture varies from run to run in every combination, version 33 against itself included. 76 of 77 kernel
+drivers load in both kernels, without a complaint; both refuse the same one there (`jitterentropy_rng`).
+
+### PlayStation: the update was taken back
+
+The newest pcsx_rearmed (`e18c574`, 2026-12-14) was in the branch at first. It is as fast as version 33's (`ff81ed1`)
+and starts one more disc, *Alundra 2*. But it crashes now and then, so version 33's emulator is back. All runs were on
+the console, without picture or sound output, with button presses:
+
+| Test, runs per version | Version 33 (`ff81ed1`) | `e18c574` |
+|---|---|---|
+| 30 discs once, 900 frames, half with a loaded state | no crash | 1 crash (*SanVein*) |
+| *SanVein* again, 220 runs | no crash | no crash |
+| Endurance: 26 discs, 15 rounds, 765 runs of 900 frames | no crash | 2 crashes (*MediEvil 2*, *Mega Man Legends*) |
+
+- The crash is a memory error (signal 11) that ends the game. It comes by chance: the same disc with the same input ran
+  through in its other runs. It happened with and without a loaded state, and with the emulator's threads on and off.
+- The cause is not known. In both recorded crashes the bad address looks like an instruction of the generated program
+  code (0xe3a06b40, 0xe3010114), and the caller was generated code. The reported place in the library (0x8e960,
+  0x8f6dc, both in `SPUwriteRegister`) does not fit such an access, so it may mislead.
+- Apart from that, 24 of the 30 discs are the same in both versions in picture and sound (threads off). 4 discs start in
+  neither, see the list above.
+- **Before a later update**: run the endurance test again. One run per disc is not enough to see this.
+
+### Updated, but not tried with a real game
+
+There are no games for these on the console, so they were only compared with a small test program each: gpsp (GBA),
+bluemsx (MSX), cap32 (CPC), gearsystem (Master System, Game Gear), and the rebuilt vice (C64) and beetle-supergrafx.
+mame2003_plus (arcade) could not be run at all. The PlayStation crash would not have shown up in such a test.
+
+## Nintendo 64
+
+The newest parallel_n64 (`2eb53a5`, 2026-12-23) replaces version 33's (`6e4c44c`, 2026-09-19): 670 changes, most of them
+in the three renderers. It is **not faster** with the standard renderer (rice). It is in because it runs games that the
+old one cannot, draws several correctly, and passed the endurance test. It needed four patches of our own.
+
+All of this was measured on the console on 2026-12-24 with the games on its M.2 drive, without screen and sound output,
+with the same button presses in both versions.
+
+**All 223 games, rice, 900 frames (15 seconds of play):**
+
+| | Games |
+|---|---|
+| Run in both versions | 198 |
+| Run only in the new one | 3: *1080 Snowboarding*, *Conker's Bad Fur Day*, *Cruis'n World* |
+| Run only in the old one | 0 |
+| Far too slow in both | 2: *Cruis'n Exotica*, *Dark Rift* |
+| Start in neither | 20 (below) |
+
+- **Repaired**: the colours of *Dr. Mario 64*, the picture of *Namco Museum 64*, the sound of *San Francisco Rush*, the
+  menu backgrounds of *Gex 3* and *Worms Armageddon*, small faults in *Automobili Lamborghini*, *Shadowgate 64* and
+  *Rat Attack*.
+- **Different, and not known which is right**: the explosions of *Blast Corps*. *Command & Conquer* shows a few more
+  lines of rubbish around its logo.
+- **Start in neither**: Army Men Air Combat, Army Men - Sarge's Heroes 2, Asteroids Hyper 64, Bottom of the 9th,
+  Castlevania, Castlevania - Legacy of Darkness, Destruction Derby 64, Diddy Kong Racing, Donkey Kong 64, Harvest Moon
+  64, Hybrid Heaven, Jet Force Gemini, Mario Party, NHL Blades of Steel '99, Nightmare Creatures, S.C.A.R.S., Battle for
+  Naboo, Rogue Squadron, Taz Express, Vigilante 8.
+
+**Speed** (more is better; order old, new, new, old):
+
+| Game, rice | New against old |
+|---|---|
+| Magical Tetris Challenge, Banjo-Tooie, Mario Kart 64, Banjo-Kazooie | -2 to -3 % |
+| Resident Evil 2 | -6 % |
+| Gex 3 | -14 % (it draws the menu background that was missing) |
+
+With **glide64** (per game: Select+X > Core options) the new version is 6 % faster on average over 40 games: 22 are
+faster (*Top Gear Rally* +38 %, *San Francisco Rush 2049* +34 %, *Extreme-G* +31 %, *Super Mario 64* +26 %), 9 equal, 9
+slower (*Battlezone* -12 %, *A Bug's Life* -7 %). *Wipeout 64* and *Namco Museum 64* were black with it and are not any
+more.
+
+**Memory**, highest use old / new: Magical Tetris 152 / 135 MB, Resident Evil 2 201 / 201, Banjo-Kazooie 141 / 138,
+Super Mario 64 135 / 130.
+
+**Endurance**: 201 games, 1,500 frames each, two games at a time, each saving and loading a state on the way. No crash,
+every state loaded, never less than 447 MB free, no message from the graphics driver.
+
+Patch 0004 came after that test. It changes one number in a drawing program of glide64; the emulator's own code is byte
+for byte the tested one. With it, the pictures of 39 of the 40 glide64 games stayed exactly the same, and *San Francisco
+Rush 2049* got its sky back. The file from the finished image was then run again: 12 games with rice, each with a saved
+and loaded state, and the two repaired games with glide64.
+
+**Saves**: the games' own saves are the same (6 of 6). States saved by the old version load in the new one. **States
+saved by the new version do not load in the old one** (format 1.9 against 1.6): going back to version 33 loses them.
+
+**The four patches** (`buildroot-external/package/libretro-parallel-n64/`; what they do: `docs/cores.md`, "What we
+ship"):
+
+| Patch | Without it |
+|---|---|
+| 0001 options | no automatic frameskip; the version for `6e4c44c` crashes the new one at every start |
+| 0002 no picture without a new one | *Banjo-Kazooie* -33 %: each picture was copied two or three times |
+| 0003 texture cache of rice | *Resident Evil 2* -27 %, *Magical Tetris* -24 % and 283 MB instead of 136 MB |
+| 0004 far backgrounds with glide64 | black background in *Super Mario 64*'s file selection, no sky in *San Francisco Rush 2049* |
+
+0003 and 0004 are faults of the emulator itself and are not reported there yet.
+
+**How it was run**: `rsos-run --headless` (graphics chip, no screen or sound); saves, settings and caches in `/run`. The
+new version reads all buttons in one request (`RETRO_DEVICE_ID_JOYPAD_MASK`): a test that presses buttons must answer
+it, or the two versions show different scenes and the times mean nothing. The emulator's file must keep its name
+(`parallel_n64_libretro.so`), because `rsos-run` finds the settings by it.
+
+**Not covered**: the picture on the real screen, sound by ear, play beyond 25 seconds, gln64 beyond six games. `2eb53a5`
+was one day old when it was tested, so nobody else has used it for long.
+
+**Undo**: restore the package's folder and the parallel_n64 line in `docs/cores.md` from the commit before.
 
 ## Emulators: versions
 
 Every emulator of the image was compared with its newest version (state of 2026-12-23). A newer version was taken only
-if it is faster or repairs something, gives the same picture and sound, and accepts the save states people have.
+if it is faster or repairs something, gives the same picture and sound, and accepts the save states people have. The
+exception is fceumm, whose colours changed a little ([Compatibility](#compatibility)).
 
 | Emulator | Was | Is now | Work | Save states | Why |
 |---|---|---|---|---|---|
-| fceumm (NES) | `236ccdf` 2026-08-22 | `fb919fb` 2026-11-22 | -35 % | carry over | picture and sound units rewritten to skip work that cannot be seen or heard |
+| fceumm (NES) | `236ccdf` 2026-08-22 | `fb919fb` 2026-11-22 | -35 % | carry over | picture and sound units rewritten to skip work that cannot be seen or heard; colours rounded, colour emphasis repaired |
 | gearsystem (Master System) | `0e35ec6` 2026-09-16 | `090621c` 2026-12-21 | -29 % | carry over | background decoding and picture output rewritten (2026-11-27), a Game Gear start-up fix |
 | cap32 (CPC) | `1abeaac` 2026-09-27 | `53ad3c3` 2026-12-09 | -4 % | carry over | disk and Plus fixes, exact frame rate |
 | snes9x2010 (SNES) | `fe690dd` 2026-09-21 | `7ed5736` 2026-12-13 | 0 | carry over | faster and safer DSP-1/DSP-4 chips (Super Mario Kart, Pilotwings) |
 | gpsp (GBA) | `5819380` 2026-09-19 | `6d362f6` 2026-12-14 | 0 | carry over | a division that never ended (a hang), wrong shifts and flags in the recompiler, clock |
-| pcsx_rearmed (PlayStation) | `ff81ed1` 2026-09-24 | `e18c574` 2026-12-14 | 0 | carry over | recompiler and disc fixes (Alundra 2 starts) |
 | bluemsx (MSX) | `e3086eb` 2026-08-23 | `75de53a` 2026-11-25 | 0 | carry over | a cartridge's own saves are written when the game is closed; disk drive state in save states |
+| parallel_n64 (N64) | `6e4c44c` 2026-09-19 | `2eb53a5` 2026-12-23 | 0 to -6 % frames | carry over, not back | three more games run, several draw correctly, four patches ([Nintendo 64](#nintendo-64)) |
 | mame2003_plus (arcade) | `546424f` 2026-09-24 | `3277597` 2026-10-12 | not measured | see below | 13 repairs of save states |
 
 MAME: this is not its newest version on purpose. The newest removes 317 games (Neo Geo among them) and needs other ROM
@@ -148,7 +295,7 @@ simply starts from the beginning.
 | atari800 | newest | 1 % faster, sound differs in the test |
 | gearboy, gearcoleco | newest | within 2 % |
 | fbneo (arcade) | newest | 229 games would need other ROM files, 11 are gone |
-| parallel_n64 (N64) | `2eb53a5` | rewritten; needs the graphics chip, so only the console can tell ([N64](#n64)) |
+| pcsx_rearmed (PlayStation) | `e18c574` | same speed, starts *Alundra 2*, but crashes now and then ([taken back](#playstation-the-update-was-taken-back)) |
 
 `docs/cores.md` has the pinned versions. Undo one update: restore the package's three files (`.mk`, `.hash`, `.ini`)
 and its line in `docs/cores.md` from the commit before.
@@ -304,7 +451,10 @@ it uses to keep game files in memory, which is what makes loading fast.
 - `make -C frontend check`: all 15 groups like version 33 (`check-ui`: the same 19 outdated WiFi and store steps fail).
 - `board/common/tests`: all five; `scripts/ci/check-defconfigs.sh`: all 11 board configurations.
 - The finished image against version 33: the same files plus `coreopts/snes9x2010.ini`, a clean file system, no missing
-  library, only the kernel settings above changed, the device tree is the same.
+  library, only the kernel settings above changed, the device tree is the same. After the PlayStation update was taken
+  back, the image was built again and the 60 tests of [Compatibility](#compatibility) repeated, with the same result.
+  With the Nintendo 64 update it was built once more: besides the N64 emulator and its settings only version, date and
+  licence list differ, so those tests were not repeated.
 - Not run: the two tests that need administrator rights on the PC (`data-partition-test.sh`, `update-ab-test.sh`) and
   the U-Boot slot test; the partitions, the updater and the boot loader were not changed.
 
@@ -334,16 +484,3 @@ for the systems without games there.
 - save, exit, start again: the save and the automatic state are there;
 - moving a game to the M.2 drive while another one is saved;
 - sleep and power-off, start again.
-
-### N64
-
-The newest parallel_n64 replaces most of the 2D/3D translation code and no longer allocates memory in the middle of a
-game. Our two options (Count Per Op, automatic frameskip) apply to it unchanged. To compare it on the console:
-
-```
-mount --bind /run/new-n64/parallel_n64_libretro.so /usr/lib/libretro/parallel_n64_libretro.so
-```
-
-Start a game, wait for the same scene, and choose the benchmark in the in-game menu, once without and once with that
-line. The reports are in `rsos/logs/` on the card. A restart removes the line's effect. If it wins, it is updated like
-the others.

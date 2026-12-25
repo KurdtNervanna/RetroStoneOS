@@ -23,7 +23,7 @@ frontend must implement libretro HW rendering for them only; see [Nintendo 64](#
 | PlayStation | pcsx_rearmed (`libretro-pcsx-rearmed`) | [`ff81ed1`](https://github.com/libretro/pcsx_rearmed/commit/ff81ed17a15241d2f3730cdd7585b38e172532ca) 2026-09-24 | `-f Makefile.libretro platform=rpi2` (`DYNAREC=ari64`, `BUILTIN_GPU=neon`, `HAVE_NEON_ASM=1`, `NDRC_THREAD=1`, async GPU/SPU/CD, -O3) | Full speed for most 2D and many 3D games at native resolution, which is what the Pandora (1 GHz A8) and Pi 2 run. Heavy 3D titles may need frameskip. Use the second core: keep dynarec thread and GPU thread on. Keep NEON "enhanced resolution" off. | optional `scph5500/5501/5502.bin` (HLE BIOS otherwise) | HLE BIOS: no memory card manager, some games fail. |
 | Arcade (MAME 0.78 romset) | mame2003_plus (`libretro-mame2003-plus`) | [`3277597`](https://github.com/libretro/mame2003-plus-libretro/commit/3277597377a888ea55365cf2a07f2045c0523147) 2026-10-12 | `-f Makefile platform=rpi2 USE_CYCLONE=1 USE_DRZ80=1`, `-Wl,-z,noexecstack` (-O2, -ffast-math) | 80s boards and most 16-bit boards at full speed. Cyclone/DrZ80 are used automatically for the drivers on the core's compatibility list. 90s 3D/DSP-heavy boards (Midway T/X/Wolf units, Seta 2, ...) are too slow. | zip BIOS sets next to the games (`neogeo.zip`, ...) | TEXTREL (Cyclone/DrZ80 asm). 28 MB stripped. |
 | Arcade (current FBNeo romset), Neo Geo | fbneo (`libretro-fbneo`) | [`aceeebe`](https://github.com/libretro/FBNeo/commit/aceeebed9e7edc8a28652365a064baee9a16e274) 2026-09-23 | `-C src/burner/libretro platform=rpi2` (`USE_CYCLONE=1`, `HAVE_NEON=1`, -O3), `-Wl,-z,noexecstack` | Neo Geo, CPS-1, most CPS-2, Toaplan, Cave, Sega System 16/18: full speed on Pi 2/3 class hardware with Cyclone. Expect the same here, with some CPS-2/Cave titles at the limit. CPS-3, PGM2 and other 32-bit boards are too slow. | `neogeo.zip` (FBNeo set) next to the games | 59 MB stripped. TEXTREL. Builds in about 2 minutes on the 16-core host (-j12). |
-| Nintendo 64 (**default**) | parallel_n64 (`libretro-parallel-n64`), GLES2 | [`6e4c44c`](https://github.com/libretro/parallel-n64/commit/6e4c44c51885c8dc16e46d68464c517e6fca6712) 2026-09-19 | `platform=unix ARCH=arm WITH_DYNAREC=arm HAVE_NEON=1 GLES=1 GL_LIB=-lGLESv2 CPUFLAGS="-DNO_ASM -DARM -D__arm__ -DARM_ASM -D__NEON_OPT -DNOSSE -DARM_FIX"`, `-Wl,-z,noexecstack` (-Ofast) | **A subset of games only.** Light titles run close to full speed with frameskip; many 3D games are slow. See [N64 performance](#n64-performance). | none | Needs GLES2 HW rendering in the frontend. Upstream default renderer (gliden64) is not built for GLES2; our defaults: rice, auto frameskip (RetroStoneOS patch 0001). |
+| Nintendo 64 (**default**) | parallel_n64 (`libretro-parallel-n64`), GLES2 | [`2eb53a5`](https://github.com/libretro/parallel-n64/commit/2eb53a5affc256032c28a92be91c0817b7f8c43f) 2026-12-23 | `platform=unix ARCH=arm WITH_DYNAREC=arm HAVE_NEON=1 GLES=1 GL_LIB=-lGLESv2 CPUFLAGS="-DNO_ASM -DARM -D__arm__ -DARM_ASM -D__NEON_OPT -DNOSSE -DARM_FIX"`, `-Wl,-z,noexecstack` (-Ofast) | **A subset of games only.** Light titles run close to full speed with frameskip; many 3D games are slow. See [N64 performance](#n64-performance). | none | Needs GLES2 HW rendering in the frontend. Upstream default renderer (gliden64) is not built for GLES2; our defaults: rice, auto frameskip (RetroStoneOS patch 0001). Save states: format 1.9, reads the older ones. |
 | Nintendo 64 (per game, experimental) | mupen64plus_next (`libretro-mupen64plus-next`), GLES2 | [`6752836`](https://github.com/libretro/mupen64plus-libretro-nx/commit/6752836de8b224febfd5708444755b77712ac939) 2026-09-12 | `platform=rpi2-mesa ARCH=arm` (GLES2 + EGL, ari64, NEON, -mcpu=cortex-a7 -mfpu=neon-vfpv4), `-U_LARGEFILE64_SOURCE`, `-Wl,-z,noexecstack` | Slower than parallel_n64 (GLideN64 is heavier); for games the light renderers draw wrong. Unproven on lima. | none | GLideN64 GLES2 path runs at fp16 on Mali-400. Complex combiner shaders may hit lima compiler limits. Experimental. |
 | PC Engine / TurboGrafx-16, PC Engine CD | mednafen_pce_fast (`libretro-beetle-pce-fast`) | [`1c693c6`](https://github.com/libretro/beetle-pce-fast-libretro/commit/1c693c630121366f0b819d785762f1ce5b3a68d0) 2026-09-25 | `-f Makefile platform=rpi2` (-DARM -mcpu=cortex-a7 -mfpu=neon-vfpv4, -O2, -ffast-math, CHD) | Full speed, HuCard and CD (Pi 2 class hardware runs it full speed; the "fast" core was written for that). CD-DA from .ogg tracks costs a little extra (Tremor decode). | `syscard3.pce` for CD games | No SuperGrafx (.sgx): that is mednafen_supergrafx ([third batch](#third-batch-computers-fantasy-consoles-and-game-engines)). |
 | Atari 2600 | stella2014 (`libretro-stella2014`) | [`7d1361e`](https://github.com/libretro/stella2014-libretro/commit/7d1361e407e63f29e52892655069e5fb4096e691) 2026-09-04 | `-f Makefile platform=rpi2` (-mcpu=cortex-a7 -mfpu=neon-vfpv4, -O2) | Full speed with a large margin (Stella 3.9 ran on 400 MHz-class ARM). | none | Stella 3.9.3 (2014): a few late homebrew bankswitch schemes are missing. See [Atari 2600: why stella2014](#atari-2600-why-stella2014). |
@@ -179,20 +179,29 @@ nothing Raspberry Pi specific is pulled in. The flags are listed in the summary.
   GLideN64 needs GL 3.3 or GLES 3. The build keeps **glide64**, **gln64** (gles2n64) and **rice**. Angrylion
   (software RDP) is also built but is far too slow. paraLLEl-RDP needs Vulkan and is not built.
 - CPU: ari64 `new_dynarec` with the ARM backend (`NEW_DYNAREC=3`), NEON paths, HLE RSP.
-- **RetroStoneOS patch** (`0001-libretro-count-per-op-and-frameskip-core-options.patch`, applied by Buildroot): two
-  core options this fork does not have, `parallel-n64-CountPerOp` and `parallel-n64-frameskip`, and a startup fix (the
-  `"auto"` GFX-plugin test had no braces and swallowed the gln64 test after it). See [N64 performance](#n64-performance).
+- **RetroStoneOS patches**, applied by Buildroot:
+  - `0001-libretro-count-per-op-and-frameskip-core-options.patch`: two core options this fork does not have,
+    `parallel-n64-CountPerOp` and `parallel-n64-frameskip`. See [N64 performance](#n64-performance).
+  - `0002-libretro-no-frame-without-a-new-one.patch`: glide64, gln64 and rice copied the last picture to the frontend
+    on every call, also when the game had not finished a new one (every other call at 30 pictures per second). The
+    frontend repeats the last picture by itself, so the copy was wasted.
+  - `0003-rice-clear-the-wrap-fields-of-sprite-textures.patch`: rice did not find the texture of a background or sprite
+    again and made a new one each time it was drawn (Resident Evil 2: 2 MB per picture).
+  - `0004-glide64-keep-the-shade-of-far-triangles-on-16-bit-GPUs.patch`: the Mali-400 calculates pixels with 16-bit
+    numbers. Glide64 divided by the distance there, and beyond 16384 the result was 0: far backgrounds were black
+    (Super Mario 64's file selection, the sky of San Francisco Rush 2049).
 - The package `[options]` and `frontend/src/host/coreopts/parallel_n64.ini` set the defaults (the table in
   [N64 performance](#n64-performance)), because the upstream defaults (`gliden64`, accuracy `veryhigh`) do not fit a
   GLES2 build on Mali-400: `gliden64` is not built here, so the core would silently fall back to glide64.
 - `gles2n64rom.conf` is installed to `/usr/share/rsos/cores/parallel_n64/`. The `.ini` lists it under `system_files`.
   The frontend copies it into the libretro system directory before the first N64 game, if it is not there yet. gln64
   reads it from `<system dir>/gles2n64rom.conf`. **It was not doing what we thought**: this libretro port only reads
-  ten keys (`video width/height`, `enable noise`, `enable lod`, `texture max anisotropy`, `texture use IA`,
-  `texture fast CRC`, `bilinear mode`, `hack alpha`, `hack z`; `gles2n64/src/glN64Config.c`) and ignores the rest
-  without a message. Everything the RetrOrangePi file tuned (`target FPS` frameskip targets, `framebuffer enable`,
-  `update mode`, `hack zelda`, `hack banjo tooie`, ...) belongs to the standalone ricrpi plugin and was a no-op. The
-  shipped file now documents that and keeps only valid keys; frameskip is the core option, for every renderer.
+  ten keys (`video width/height`, `enable noise`, `enable lod`, `texture max anisotropy`, `texture use IA`, `texture
+  fast CRC`, `bilinear mode`, `hack alpha`, `hack z`; `mupen64plus-video-gln64/src/glN64Config.c`) and ignores the
+  rest without a message. Everything the RetrOrangePi file tuned (`target FPS` frameskip targets, `framebuffer
+  enable`, `update mode`, `hack zelda`, `hack banjo tooie`, ...) belongs to the standalone ricrpi plugin and was a
+  no-op. The shipped file now documents that and keeps only valid keys; frameskip is the core option, for every
+  renderer.
 
 **`libretro-mupen64plus-next` (experimental, per game).** Built with `platform=rpi2-mesa`, the upstream recipe for a
 Pi 2 (Cortex-A7) with a Mesa GLES2 driver: GLideN64 through its GLES2 path, EGL, ari64 and NEON. The mupen64plus-next
@@ -618,7 +627,7 @@ was built, and both cores were built through Buildroot against it.
 - **Installed .so checks:** ARM EABI5, VFPv4 + NEON, `GNU_STACK RW`, no TEXTREL, all 23 mandatory `retro_*`
   exported. NEEDED adds `libGLESv2.so.2` (both) and `libEGL.so.1` (mupen64plus_next) to libc/libm/libstdc++/libgcc_s.
 - **Build logs:** `-DNEW_DYNAREC=3`, `new_dynarec/arm/linkage_arm.o` and `-DHAVE_OPENGLES2`/`-DGLES2` in both;
-  `glsym_es2.o` and the `glide2gl`, `gles2n64` and `gles2rice` objects in parallel_n64; `GLideN64.o` and
+  `glsym_es2.o` and the `mupen64plus-video-glide64`, `-gln64` and `-rice` objects in parallel_n64; `GLideN64.o` and
   `Neon/gSPNeon.o` in mupen64plus_next.
 - **Hashes and licenses:** `legal-info` passed for all 11 packages, which checks their license file hashes.
 
