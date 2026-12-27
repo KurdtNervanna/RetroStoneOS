@@ -79,11 +79,33 @@ LIBRETRO_PARALLEL_N64_ARCH_OPTS = \
 	NASM=$(HOST_DIR)/bin/nasm
 endif
 
+# Cortex-A7 (RetroStone2, where it was measured; also RetroStone1, the H3
+# boards and the Pi 2): the whole emulator compiled as one program, compact
+# code outside the CPU core (n64-cc.sh) and arranged by what real games use
+# most (docs/efficiency.md, "Nintendo 64: more speed"). profile.tar.gz holds the
+# records: counters per function, written by a recording build while Mario
+# Kart 64, Star Fox 64, Super Mario 64 and GoldenEye 007 ran for 15 seconds
+# each; no part of any game. They fit this version of the emulator only: a
+# function that has changed since is compiled as without a record, so make new
+# ones for a new version. To go back to the plain build, remove this block.
+ifeq ($(BR2_arm)$(BR2_cortex_a7),yy)
+LIBRETRO_PARALLEL_N64_MAKE_ENV += \
+	RSOS_CC_LAST="$(RSOS_LIBRETRO_LOCAL) -flto=$(PARALLEL_JOBS) -fno-fat-lto-objects -fprofile-use -fprofile-partial-training -Wno-missing-profile -Wno-error=coverage-mismatch" \
+	RSOS_CC_REST="$(RSOS_LIBRETRO_COMPACT)" \
+	RSOS_CXX_LAST="-fvisibility-inlines-hidden"
+LIBRETRO_PARALLEL_N64_CC_LAST = $(LIBRETRO_PARALLEL_N64_PKGDIR)/n64-cc.sh
+
+define LIBRETRO_PARALLEL_N64_EXTRACT_PROFILE
+	$(TAR) xzf $(LIBRETRO_PARALLEL_N64_PKGDIR)/profile.tar.gz -C $(@D)
+endef
+LIBRETRO_PARALLEL_N64_POST_PATCH_HOOKS += LIBRETRO_PARALLEL_N64_EXTRACT_PROFILE
+endif
+
 LIBRETRO_PARALLEL_N64_MAKE_OPTS = \
 	platform=unix \
 	$(LIBRETRO_PARALLEL_N64_ARCH_OPTS) \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
+	CC="$(strip $(LIBRETRO_PARALLEL_N64_CC_LAST) $(TARGET_CC))" \
+	CXX="$(strip $(LIBRETRO_PARALLEL_N64_CC_LAST) $(TARGET_CXX))" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_PARALLEL_N64_BUILD_CMDS

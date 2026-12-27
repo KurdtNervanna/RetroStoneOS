@@ -13,6 +13,7 @@ then timed on the console itself ([Results on the console](#results-on-the-conso
 - [Results on the console](#results-on-the-console)
 - [Compatibility](#compatibility)
 - [Nintendo 64](#nintendo-64)
+- [Nintendo 64: more speed](#nintendo-64-more-speed) (after 0.1.6.34)
 - [Emulators: versions](#emulators-versions)
 - [Emulators: compiler settings](#emulators-compiler-settings)
 - [SNES: the second CPU core](#snes-the-second-cpu-core)
@@ -75,6 +76,9 @@ need a look on real hardware ([Test on the console](#test-on-the-console)).
 | At most 64 MB waiting to be written | `rcS` | not measured | [Storage](#storage) |
 | M.2 drive without request sorting | `rsos-storage` | not measured | [Storage](#storage) |
 | The menu gives memory back before a game | `frontend/src/ui/ui.c` | not measured | [The menu](#the-menu-and-the-game-host) |
+
+Newer than 0.1.6.34 and in no release yet: a faster build of the Nintendo 64 emulator (console, 4 games) and a change
+to the graphics driver (checked on a PC only): [Nintendo 64: more speed](#nintendo-64-more-speed).
 
 Added for this work: `package/rsos-cc-last.sh` with `package/libretro-common.mk` (compiler options per emulator) and
 `board/retrostone2/tools/core-compare.sh` (old against new emulator on the console).
@@ -294,6 +298,75 @@ it, or the two versions show different scenes and the times mean nothing. The em
 was one day old when it was tested, so nobody else has used it for long.
 
 **Undo**: restore the package's folder and the parallel_n64 line in `docs/cores.md` from the commit before.
+
+## Nintendo 64: more speed
+
+Two changes of 2026-12-27, made after 0.1.6.34 and **in no release yet**. The emulator was measured on the console; the
+graphics driver has only been checked on a PC. Both keep the emulator's version, patches and saves as they are.
+
+**Where the time goes** (standard renderer rice, share of the processor time in the first 15 seconds):
+
+| | Mario Kart 64 | Star Fox 64 | Super Mario 64 | GoldenEye 007 |
+|---|---|---|---|---|
+| Graphics driver (Mesa) | 33 % | 41 % | 19 % | 32 % |
+| System calls and C library, mostly for the driver | 21 % | 27 % | 13 % | 18 % |
+| The emulator's own code: renderer, sound, CPU core | 30 % | 17 % | 40 % | 34 % |
+| Game code, recompiled | 11 % | 9 % | 25 % | 12 % |
+
+### The emulator, arranged by what real games use
+
+parallel_n64 is compiled as one program, in compact code outside its CPU core, and with records of which functions and
+branches real games use most (GCC's profile-guided optimization). On the console's screen, 900 frames, speed in % of a
+real N64 (100 is full speed), average of 4 runs (0.1.6.34), 6 runs (options only) and 2 runs (with the records):
+
+| Game | 0.1.6.34 | Compiler options only | With the records | Pictures a second |
+|---|---|---|---|---|
+| GoldenEye 007 | 76.0 | 80.4 | **83.4** | 34.4 -> 41.0 |
+| Mario Kart 64 | 80.9 | 83.2 | **83.3** | 47.6 -> 49.1 |
+| Star Fox 64 | 70.8 (68.4 to 72.8) | 70.1 | **73.2** | 40.5 -> 42.8 |
+| Super Mario 64 | 73.9 | 74.0 | 73.1 | 35.4 -> 38.4 |
+
+- Super Mario 64 is no faster: it draws more of its pictures instead of skipping them. The differences for it and Star
+  Fox 64 are about as large as those between two runs of the same version.
+- **Same scenes**: the records come from the same 15 seconds of the same four games. Other games may gain less; none has
+  been measured.
+- **Same result**: with a test cartridge of our own, all three renderers send the same drawing commands as before, and
+  states save and load.
+- `mupen64plus-core/` must stay normal ARM code (`n64-cc.sh`): the recompiled game code calls it with a plain `bl`.
+- **New records** are needed for a new version of the emulator (a function that changed is compiled as without one).
+  Build with `$(RSOS_LIBRETRO_LOCAL) -fprofile-generate -fprofile-update=single` as the only options in `RSOS_CC_LAST`
+  and an empty `RSOS_CC_REST`. Run the games with `GCOV_PREFIX=/run/<folder>` and `GCOV_PREFIX_STRIP=<number>`, the
+  number of folders in the full path of the source folder on the PC (`/home/me/build/n64` = 4). Let each game end by
+  itself (`--frames 900`) and pack the `.gcda` files as `profile.tar.gz`. They hold counters, nothing of a game.
+- The other boards with a Cortex-A7 (RetroStone1, H3 boards, Pi 2) get this build too; it was not run on them.
+- **Undo**: remove the `ifeq ($(BR2_arm)$(BR2_cortex_a7),yy)` block in `libretro-parallel-n64.mk`.
+
+### The graphics driver: one buffer for many draws
+
+`board/retrostone2/patches/mesa3d/0001-lima-share-one-buffer-for-the-vertex-output-of-a-job.patch`. The driver reserved
+a buffer of its own for the corner points of every single draw. For each it asked the kernel whether an old one was
+free (60 to 200 times a frame), searched an ever longer list, and gave the kernel all of them to lock. Now the draws of
+one job share buffers of 64 KB. This concerns everything on the RetroStone2 that draws with OpenGL ES: both N64
+emulators, the native 3D ports, and the text and subtitles of the movie player.
+
+| Test cartridge | Buffers a job | Questions to the kernel |
+|---|---|---|
+| rice | 24.5 -> 7.6 | 2040 -> 144 |
+| gln64 | 28.8 -> 6.8 | 1963 -> 160 |
+| glide64 | 10.6 -> 7.5 | 392 -> 123 |
+
+- **Checked on a PC**, with a stand-in for the graphics chip that inspects every job but draws nothing: the emulator with
+  three renderers and 55,052 random draws (points, lines, strips, 1 to 20,000 corner points, several pictures in turns,
+  2,600 draws in one picture). No fault, and every job the same as with the old driver, apart from unused filler that
+  holds leftovers with both. Two threads drawing at once: no fault.
+- **Not checked: the real chip.** Before a release: the same pictures with both drivers on the console, then the speed,
+  then the native ports and a film with subtitles.
+- **Undo**: delete the patch.
+
+### Found on the way
+
+`rsos-glthread` (the driver on the second CPU core) has no effect on this chip, see
+[cores.md](cores.md#n64-performance).
 
 ## Emulators: versions
 

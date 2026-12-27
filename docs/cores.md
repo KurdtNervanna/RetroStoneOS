@@ -292,10 +292,11 @@ sources and in the known setups for weak ARM + GLES2 devices:
 - **Resolution.** `320x240` stays: the plane scales to the LCD; `640x480` costs 4x the fill rate and the GLES2 FBO
   copy. The benchmark measures it.
 - **The second CPU core.** Everything (dynarec, HLE audio/graphics, the GL driver) runs on one thread; the A20 has
-  two cores. Two ways to use the second one, both measured by the benchmark: Mesa's GL worker thread (`glthread`,
-  host key `rsos-glthread = true`: the host exports `mesa_glthread=true` before the EGL context exists; Mesa 26
-  disables glthread by default on machines with fewer than four CPUs, `src/gallium/frontends/dri/dri_context.c`,
-  but honours the variable for any GL API, GLES2 included), and mupen64plus-next's threaded GLideN64 (above).
+  two cores. The way to use the second one is mupen64plus-next's threaded GLideN64 (above). The other one in the
+  benchmark, Mesa's GL worker thread (`glthread`, host key `rsos-glthread = true`: the host exports
+  `mesa_glthread=true` before the EGL context exists), **has no effect on the Mali-400**: `_mesa_glthread_init()`
+  returns at once unless the driver reports `map_unsynchronized_thread_safe`, which lima does not. The log still says
+  `mesa_glthread=true`. Seen on the console on 2026-12-27: the same speed and processor load in four games.
 - Unchanged: accuracy `low` (only glide64 reads it), HLE RSP (LLE `cxd4` is far too slow), ari64 dynarec,
   `virefresh = auto` (1500/2200 give the game *more* cycles per VI: slower here).
 
@@ -307,7 +308,7 @@ sources and in the known setups for weak ARM + GLES2 devices:
 | `parallel-n64-screensize` | `320x240` | `640x480` |
 | `parallel-n64-gfxplugin-accuracy` | `low` | `medium` |
 | `parallel-n64-rspplugin`, `-cpucore`, `-virefresh` | `hle`, `dynamic_recompiler`, `auto` | |
-| `rsos-glthread` (host key) | off | `true` (Mesa GL thread on the second core) |
+| `rsos-glthread` (host key) | off | `true` (Mesa GL thread on the second core; no effect on the Mali-400) |
 
 **Benchmark mode** (docs/host-design.md §18, how-to in docs/bringup.md 7b). In a game, Select+X > "Benchmark this
 game": the game restarts from that exact moment (a save state) once per configuration of
