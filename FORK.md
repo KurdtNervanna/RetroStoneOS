@@ -5,7 +5,7 @@ The base is the same: the same kernel, the same menu, the same systems. The fork
 **RetroStone2**, and tries them out first. This page says what is different, what comes next, what the official project
 has taken over, and how to switch between the two.
 
-State of 2026-12-24: the newest fork release is **0.1.6.34**, based on the newest official one, **0.1.6**.
+State of 2026-12-28: the newest fork release is **0.1.6.34**, based on the newest official one, **0.1.6**.
 
 **Which one should I use?** If you want the stable, official system, use the official image. If you want the extra
 features below (native N64 ports above all), use the fork. Both run on the same RetroStone2.
@@ -24,7 +24,7 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 | **Game store**: Settings > Game store installs a port made from *your own ROM* ([docs/store-ports.md](docs/store-ports.md)) | no | yes |
 | **Movies**: a film player in the menu that uses the console's video chip, with posters and descriptions ([docs/movies.md](docs/movies.md)) | no | yes (since 0.1.6.34) |
 | **Faster and lighter**: newer or faster emulators (NES, SNES, N64, Game Boy, Master System, CPC, MSX and others), a leaner kernel, steadier saving ([docs/efficiency.md](docs/efficiency.md)) | no | yes (since 0.1.6.34) |
-| **Faster Nintendo 64**: a build of the emulator tuned with real games, and a graphics driver change that native ports and films use too ([docs/efficiency.md](docs/efficiency.md#nintendo-64-more-speed)) | no | in the code, not in a release yet |
+| **Faster Nintendo 64**: a build of the emulator tuned with real games, and a graphics driver change that native ports and films use too ([docs/efficiency.md](docs/efficiency.md#nintendo-64-more-speed)) | the driver change: in the code since 2026-12-28; the emulator build: offered | in the code, not in a release yet |
 | *Move games between drives* takes ports along whole, with settings and saves | no (it has no ports) | yes |
 | CPU speed setting (1008 / 1056 MHz, with a shutdown-confirmed trial) | no | yes |
 | Game covers: title screens, smarter matching, *Choose cover* | basic covers | extended |
@@ -62,8 +62,10 @@ so the fork has less and less to carry.
 | Bluetooth: controller battery and code message, keyboards and mice, headphones (first version) | [#19](https://github.com/PaddleStroke/RetroStoneOS/pull/19) | **merged** 2026-11-23, in 0.1.5 |
 | RetroStone2 Bluetooth: its own address, an exact clock, headphone pairing | [#22](https://github.com/PaddleStroke/RetroStoneOS/pull/22) | **merged** 2026-12-23, in 0.1.6 |
 | Native games and Ports: the launcher, `rsos-gamepad`, six N64 ports, one Ports list, N64 and GameCube pads, HDMI for ports, the game store | [#14](https://github.com/PaddleStroke/RetroStoneOS/pull/14) | open |
+| Faster Nintendo 64, part 1: the graphics driver uses one buffer for many draws | [#61](https://github.com/PaddleStroke/RetroStoneOS/pull/61) | **merged** 2026-12-28, after 0.1.6 |
+| Faster Nintendo 64, part 2: the emulator arranged by what real games use, made anew for the official emulator version | [#64](https://github.com/PaddleStroke/RetroStoneOS/pull/64) | open |
 | CPU speed, extended covers, WiFi list | not submitted | fork only for now |
-| *Faster and lighter*, *Movies* | not submitted | first to prove themselves in the fork |
+| The rest of *Faster and lighter*, *Movies* | not submitted | first to prove themselves in the fork |
 
 (#15 and #16 were folded into #14, and #20 into #19: one pull request per feature.)
 

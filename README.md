@@ -131,6 +131,7 @@ Speed on a RetroStone2 Pro against version 0.1.5.33, real games, as fast as the 
 **After 0.1.6.34, in no release yet:** Nintendo 64 games run faster, through a new build of the emulator and a change to
 the graphics driver. Ten of ten games measured gained: *Star Fox 64* 68 to 96 % of full speed, *GoldenEye 007* 77 to
 90 %, *Mario Kart 64* 82 to 89 %, *Super Mario 64* 74 to 81 % ([all results](docs/efficiency.md#nintendo-64-more-speed)).
+The driver change is in the official code too since 2026-12-28, and the emulator build has been offered there.
 
 Every change, how it was measured and how to undo it: **[docs/efficiency.md](docs/efficiency.md)**.
 

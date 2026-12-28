@@ -324,6 +324,11 @@ N64 (100 is full speed), and pictures a second:
 
 \* not among the games the emulator build was trained on (below).
 
+*Perfect Dark* varies by up to 7 points from run to run with the same files (seen on 2026-12-28), so two runs do not
+show what the emulator build adds there. The build made for the official emulator version was measured without the
+screen and without frameskip: 10 % less time per frame in that game, 6 to 13 % less in ten games
+([official PR 64](https://github.com/PaddleStroke/RetroStoneOS/pull/64)). This one was not measured that way.
+
 **Not covered**: a TV on HDMI, sound by ear, play for longer than a minute.
 
 **Where the time went** in 0.1.6.34 (rice, share of the processor time in the first 15 seconds):
