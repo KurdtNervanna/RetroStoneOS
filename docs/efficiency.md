@@ -77,8 +77,9 @@ need a look on real hardware ([Test on the console](#test-on-the-console)).
 | M.2 drive without request sorting | `rsos-storage` | not measured | [Storage](#storage) |
 | The menu gives memory back before a game | `frontend/src/ui/ui.c` | not measured | [The menu](#the-menu-and-the-game-host) |
 
-Newer than 0.1.6.34 and in no release yet: a faster build of the Nintendo 64 emulator (console, 4 games) and a change
-to the graphics driver (checked on a PC only): [Nintendo 64: more speed](#nintendo-64-more-speed).
+Newer than 0.1.6.34 and in no release yet: a faster build of the Nintendo 64 emulator and a change to the graphics
+driver. Together, ten of ten games ran faster on the console, *Star Fox 64* at 96 instead of 68 % of full speed:
+[Nintendo 64: more speed](#nintendo-64-more-speed).
 
 Added for this work: `package/rsos-cc-last.sh` with `package/libretro-common.mk` (compiler options per emulator) and
 `board/retrostone2/tools/core-compare.sh` (old against new emulator on the console).
@@ -301,10 +302,31 @@ was one day old when it was tested, so nobody else has used it for long.
 
 ## Nintendo 64: more speed
 
-Two changes of 2026-12-27, made after 0.1.6.34 and **in no release yet**. The emulator was measured on the console; the
-graphics driver has only been checked on a PC. Both keep the emulator's version, patches and saves as they are.
+Two changes of 2026-12-27, made after 0.1.6.34 and **in no release yet**: a faster build of the emulator and a change to
+the graphics driver. Both keep the emulator's version, patches and saves as they are. Both were tried on a RetroStone2
+Pro, started from memory next to 0.1.6.34; an image with them built in has not run yet.
 
-**Where the time goes** (standard renderer rice, share of the processor time in the first 15 seconds):
+**Result** on the console's screen: standard renderer rice, first 900 frames, average of 2 runs. Speed in % of a real
+N64 (100 is full speed), and pictures a second:
+
+| Game | 0.1.6.34 | New driver | New driver and emulator |
+|---|---|---|---|
+| Star Fox 64 | 68.5 %, 40.4 | 94.9 %, 56.6 | **96.2 %, 57.3** |
+| GoldenEye 007 | 76.7 %, 33.4 | 84.7 %, 44.7 | **89.6 %, 45.5** |
+| Mario Kart 64 | 81.6 %, 48.0 | 83.1 %, 49.0 | **89.4 %, 52.4** |
+| Super Mario 64 | 74.2 %, 35.6 | 72.2 %, 39.2 | **80.8 %, 40.5** |
+| Perfect Dark * | 75.5 %, 39.6 | 83.3 %, 42.8 | **88.3 %, 44.6** |
+| Wave Race 64 * | 66.6 %, 38.4 | 75.2 %, 40.9 | **76.7 %, 43.4** |
+| F-Zero X * | 71.6 %, 22.9 | 73.4 %, 29.4 | **78.1 %, 45.2** |
+| Ocarina of Time * | 66.8 %, 38.1 | 66.8 %, 38.3 | **72.5 %, 41.9** |
+| Banjo-Kazooie * | 77.8 %, 27.9 | 81.2 %, 29.1 | **83.2 %, 29.8** |
+| Kirby 64 * | 90.4 %, 52.0 | 91.3 %, 49.8 | **92.2 %, 53.7** |
+
+\* not among the games the emulator build was trained on (below).
+
+**Not covered**: a TV on HDMI, sound by ear, play for longer than a minute.
+
+**Where the time went** in 0.1.6.34 (rice, share of the processor time in the first 15 seconds):
 
 | | Mario Kart 64 | Star Fox 64 | Super Mario 64 | GoldenEye 007 |
 |---|---|---|---|---|
@@ -316,8 +338,8 @@ graphics driver has only been checked on a PC. Both keep the emulator's version,
 ### The emulator, arranged by what real games use
 
 parallel_n64 is compiled as one program, in compact code outside its CPU core, and with records of which functions and
-branches real games use most (GCC's profile-guided optimization). On the console's screen, 900 frames, speed in % of a
-real N64 (100 is full speed), average of 4 runs (0.1.6.34), 6 runs (options only) and 2 runs (with the records):
+branches real games use most (GCC's profile-guided optimization). Measured as above, still with the old driver,
+average of 4 runs (0.1.6.34), 6 runs (options only) and 2 runs (with the records):
 
 | Game | 0.1.6.34 | Compiler options only | With the records | Pictures a second |
 |---|---|---|---|---|
@@ -328,10 +350,11 @@ real N64 (100 is full speed), average of 4 runs (0.1.6.34), 6 runs (options only
 
 - Super Mario 64 is no faster: it draws more of its pictures instead of skipping them. The differences for it and Star
   Fox 64 are about as large as those between two runs of the same version.
-- **Same scenes**: the records come from the same 15 seconds of the same four games. Other games may gain less; none has
-  been measured.
+- **Same scenes**: the records come from the same 15 seconds of these four games. Six other games were measured with the
+  new driver: the emulator build adds 1 to 6 points there (last two columns of the table above).
 - **Same result**: with a test cartridge of our own, all three renderers send the same drawing commands as before, and
-  states save and load.
+  states save and load. On the console, 1,188 pictures of *Star Fox 64* and *Mario Kart 64* are the same with both
+  changes as with 0.1.6.34.
 - `mupen64plus-core/` must stay normal ARM code (`n64-cc.sh`): the recompiled game code calls it with a plain `bl`.
 - **New records** are needed for a new version of the emulator (a function that changed is compiled as without one).
   Build with `$(RSOS_LIBRETRO_LOCAL) -fprofile-generate -fprofile-update=single` as the only options in `RSOS_CC_LAST`
@@ -359,8 +382,13 @@ emulators, the native 3D ports, and the text and subtitles of the movie player.
   three renderers and 55,052 random draws (points, lines, strips, 1 to 20,000 corner points, several pictures in turns,
   2,600 draws in one picture). No fault, and every job the same as with the old driver, apart from unused filler that
   holds leftovers with both. Two threads drawing at once: no fault.
-- **Not checked: the real chip.** Before a release: the same pictures with both drivers on the console, then the speed,
-  then the native ports and a film with subtitles.
+- **Pictures on the console**: not one differs between the two drivers. 5,047 pictures of five games with rice, glide64
+  and gln64, 673 of two games with Mupen64Plus-Next, and 24,452 random draws. No message from the kernel's driver.
+- **Control**: the old driver, rebuilt and started from memory in the same way, stays at 68 to 72 % in *Star Fox 64*.
+- **Native ports**: all nine run and look right. Most are held at a fixed rate and use up to 5 points less of the
+  processor; GoldenEye 007 went from 37 to 44 pictures a second (one run of 48 seconds each).
+- **Movie player**: subtitles and on-screen text are right with both drivers.
+- **Memory**: the same after 247,545 draws in a minute as before.
 - **Undo**: delete the patch.
 
 ### Found on the way

@@ -24,6 +24,7 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 | **Game store**: Settings > Game store installs a port made from *your own ROM* ([docs/store-ports.md](docs/store-ports.md)) | no | yes |
 | **Movies**: a film player in the menu that uses the console's video chip, with posters and descriptions ([docs/movies.md](docs/movies.md)) | no | yes (since 0.1.6.34) |
 | **Faster and lighter**: newer or faster emulators (NES, SNES, N64, Game Boy, Master System, CPC, MSX and others), a leaner kernel, steadier saving ([docs/efficiency.md](docs/efficiency.md)) | no | yes (since 0.1.6.34) |
+| **Faster Nintendo 64**: a build of the emulator tuned with real games, and a graphics driver change that native ports and films use too ([docs/efficiency.md](docs/efficiency.md#nintendo-64-more-speed)) | no | in the code, not in a release yet |
 | *Move games between drives* takes ports along whole, with settings and saves | no (it has no ports) | yes |
 | CPU speed setting (1008 / 1056 MHz, with a shutdown-confirmed trial) | no | yes |
 | Game covers: title screens, smarter matching, *Choose cover* | basic covers | extended |
