@@ -1,7 +1,8 @@
 # Efficiency: speed, memory, stability
 
 What was changed to make RetroStoneOS do the same with less work, how each change was measured, how to undo it, and
-what was tried and left out. Starting point: version 0.1.5.33 (`8ce2290`); released in 0.1.6.34.
+what was tried and left out. Starting point: version 0.1.5.33 (`8ce2290`); released in 0.1.6.34, the faster
+Nintendo 64 in 0.1.6.35.
 
 Each change was measured on a PC that runs the console's own program files in a simulated Cortex-A7. The emulators were
 then timed on the console itself ([Results on the console](#results-on-the-console));
@@ -13,7 +14,7 @@ then timed on the console itself ([Results on the console](#results-on-the-conso
 - [Results on the console](#results-on-the-console)
 - [Compatibility](#compatibility)
 - [Nintendo 64](#nintendo-64)
-- [Nintendo 64: more speed](#nintendo-64-more-speed) (after 0.1.6.34)
+- [Nintendo 64: more speed](#nintendo-64-more-speed) (since 0.1.6.35)
 - [Emulators: versions](#emulators-versions)
 - [Emulators: compiler settings](#emulators-compiler-settings)
 - [SNES: the second CPU core](#snes-the-second-cpu-core)
@@ -77,8 +78,8 @@ need a look on real hardware ([Test on the console](#test-on-the-console)).
 | M.2 drive without request sorting | `rsos-storage` | not measured | [Storage](#storage) |
 | The menu gives memory back before a game | `frontend/src/ui/ui.c` | not measured | [The menu](#the-menu-and-the-game-host) |
 
-Newer than 0.1.6.34 and in no release yet: a faster build of the Nintendo 64 emulator and a change to the graphics
-driver. Together, ten of ten games ran faster on the console, *Star Fox 64* at 96 instead of 68 % of full speed:
+New in 0.1.6.35: a faster build of the Nintendo 64 emulator and a change to the graphics driver. Together, ten of ten
+games ran faster on the console, *Star Fox 64* at 96 instead of 68 % of full speed:
 [Nintendo 64: more speed](#nintendo-64-more-speed).
 
 Added for this work: `package/rsos-cc-last.sh` with `package/libretro-common.mk` (compiler options per emulator) and
@@ -302,9 +303,9 @@ was one day old when it was tested, so nobody else has used it for long.
 
 ## Nintendo 64: more speed
 
-Two changes of 2026-12-27, made after 0.1.6.34 and **in no release yet**: a faster build of the emulator and a change to
-the graphics driver. Both keep the emulator's version, patches and saves as they are. Both were tried on a RetroStone2
-Pro, started from memory next to 0.1.6.34; an image with them built in has not run yet.
+Two changes of 2026-12-27, released in 0.1.6.35: a faster build of the emulator and a change to the graphics driver.
+Both keep the emulator's version, patches and saves as they are. Both were tried on a RetroStone2 Pro, started from
+memory next to 0.1.6.34. **The finished image had not run on a console when 0.1.6.35 was published.**
 
 **Result** on the console's screen: standard renderer rice, first 900 frames, average of 2 runs. Speed in % of a real
 N64 (100 is full speed), and pictures a second:
