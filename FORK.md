@@ -23,7 +23,7 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 | Bluetooth controllers, keyboards in the menus, controller battery level | yes (since 0.1.5) | yes |
 | Bluetooth that finds devices on the RetroStone2, headphones ([docs/bluetooth-audio.md](docs/bluetooth-audio.md)) | yes (since 0.1.6) | yes |
 | **Ports** list (Doom, Cave Story and native games in one menu list) | no | yes |
-| **Native N64 ports**: Super Mario 64, Ocarina of Time, Majora's Mask, Star Fox 64, Mario Kart 64, GoldenEye 007 (also Perfect Dark and Smash 64: see [ports/README.md](ports/README.md) for the current status of each) | no | yes: [how to get them](ports/README.md) |
+| **Native N64 ports**: Super Mario 64, Ocarina of Time, Majora's Mask, Star Fox 64, Mario Kart 64, GoldenEye 007, Perfect Dark, Smash 64, Earth 64, Rush 2, Wave Race 64 (see [ports/README.md](ports/README.md) for the current status of each) | no | yes: [how to get them](ports/README.md) |
 | Native ports follow HDMI live with picture and sound, N64 pad layouts per port, sound over Bluetooth headphones | no | yes |
 | **Game store**: Settings > Game store installs a port made from *your own ROM* ([docs/store-ports.md](docs/store-ports.md)) | no | yes |
 | **Movies**: a film player in the menu that uses the console's video chip, with posters and descriptions ([docs/movies.md](docs/movies.md)) | no | yes (since 0.1.6.34) |

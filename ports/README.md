@@ -49,6 +49,8 @@ Only in the game store so far (Settings > Game store; their build scripts are no
 | Perfect Dark | [perfect_dark](https://github.com/fgsfdsfgs/perfect_dark) + a GLES2 fast3d renderer | US 1.1 | **Works**: menus, saves, levels; around 40-47 fps on the first level |
 | Super Smash Bros. | [BattleShip](https://github.com/JRickey/BattleShip) + a GLES2 libultraship | US | **Runs**: intro, title, menus; full game speed with frame skip (26-40 fps drawn); whole matches not played yet |
 | Earth 64 (real places as Super Mario 64 levels; comes with New York) | [Earth 64](https://github.com/supermochi64/earth64) on the Super Mario 64 engine | Super Mario 64 US | **Works**: a 10 x 10 km city (Vienna) measured at 30 fps |
+| Rush 2: Extreme Racing USA | translated from the machine code of your ROM, on the console, with its own GLES2 renderer | US | **Works**: 30 pictures a second (the game's own limit), 26-30 with two players; saves; HDMI and a second real controller not tried yet |
+| Wave Race 64 | the same way | US 1.1 | **Works**: 20 pictures a second (the game's own limit), also with two players; saves; HDMI and a second real controller not tried yet |
 
 ## HDMI, pads and the Ports list
 

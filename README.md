@@ -11,9 +11,10 @@ layer cake, and every setting lives in one menu.
 > **This fork** ([KurdtNervanna/RetroStoneOS](https://github.com/KurdtNervanna/RetroStoneOS), branch `pro-storage`) is
 > the official system with new features for the **RetroStone2**, tried here first. It adds **Ports**: Doom, Cave Story
 > and native N64 PC ports (**Super Mario 64**, **Ocarina of Time**, **Majora's Mask**, **Star Fox 64**, **Mario Kart
-> 64**, **GoldenEye 007**, **Perfect Dark**, **Smash 64**) running on the RetroStone2's GPU, in one menu list, a
-> **[game store](docs/store-ports.md)** that installs them from your own ROM, **[Movies](docs/movies.md)**, your PC's
-> **[Steam](docs/streaming.md)** games and faster emulators. More in [What this fork adds](#what-this-fork-adds).
+> 64**, **GoldenEye 007**, **Perfect Dark**, **Smash 64**), **Rush 2** and **Wave Race 64**, all running on the
+> RetroStone2's GPU, in one menu list, a **[game store](docs/store-ports.md)** that installs them from your own ROM,
+> **[Movies](docs/movies.md)**, your PC's **[Steam](docs/streaming.md)** games and faster emulators. More in
+> [What this fork adds](#what-this-fork-adds).
 > Its [Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases) update over the air (Settings > System
 > update). The official RetroStoneOS is [PaddleStroke/RetroStoneOS](https://github.com/PaddleStroke/RetroStoneOS).
 > **What is different from the official image, and what has been sent upstream: [FORK.md](FORK.md)
