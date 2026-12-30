@@ -151,6 +151,21 @@ and films use less video memory and give it back.
   ([what it was](docs/efficiency.md#playstation-the-rare-crash-found-and-repaired)).
 - Left and Right in a game list no longer stop at an empty Steam list.
 
+**New in 0.1.7.39** (a test version: in the code, not released yet), the points that the official project's review of
+these features found:
+
+- **WiFi:** looking for networks leaves WiFi off when it was off. An open and a secured network with the same name are two
+  rows, networks that cannot be joined say so, and choosing the saved one leaves its file alone.
+- **Game covers:** games with "&" in the name get their picture. The same title counts before a guess. Another picture
+  style replaces only the pictures the download picked by itself, not your own nor a chosen one. (Covers chosen before this
+  version have no mark yet and are replaced.) A full drive is reported.
+- **Multi-disc games** are grouped only when the numbers start at 1 and none is missing.
+- **Controllers:** X and Y of USB Xbox pads that the list of known pads lacks are no longer swapped, L1 and R1 of the first
+  Xbox's pads work, and so does a single right Joy-Con held sideways. Home / Guide / PS held no longer ends an emulated
+  game.
+- **Ports:** a game whose start script does not end with `exec` gets up to 8 seconds to save. The list shows only the
+  scripts directly in `roms/native` ([native-games.md](docs/native-games.md)).
+
 Every change, how it was measured and how to undo it: **[docs/efficiency.md](docs/efficiency.md)**.
 
 ## Systems

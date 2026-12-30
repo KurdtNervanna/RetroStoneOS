@@ -7,6 +7,8 @@ has taken over, and how to switch between the two.
 
 This page describes version **0.1.7.38** ([Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases)), which is
 based on the official **0.1.7** and has everything that release has. The one before it, 0.1.6.36, was based on 0.1.6.
+A test version, 0.1.7.39, has the repairs from the official project's review of WiFi, covers, controllers and ports
+([what is new](README.md#faster-and-lighter)). It is not released yet.
 
 **Every difference, down to packages, kernel options and patches: [docs/fork-differences.md](docs/fork-differences.md).**
 
@@ -81,7 +83,7 @@ so the fork has less and less to carry.
 | **Steam** | [#72](https://github.com/PaddleStroke/RetroStoneOS/pull/72) | draft, waits for Movies |
 | The WiFi network from a list, addresses next to the switches | [#66](https://github.com/PaddleStroke/RetroStoneOS/pull/66) | open since 2026-12-30 |
 | Faster Nintendo 64, part 1: the graphics driver uses one buffer for many draws | [#61](https://github.com/PaddleStroke/RetroStoneOS/pull/61) | **merged** 2026-12-28, in 0.1.7 |
-| Faster Nintendo 64, part 2: the emulator arranged by what real games use, made anew for the official emulator version | [#64](https://github.com/PaddleStroke/RetroStoneOS/pull/64) | open |
+| Faster Nintendo 64, part 2: the emulator arranged by what real games use, made anew for the official emulator version | [#64](https://github.com/PaddleStroke/RetroStoneOS/pull/64) | **merged** 2026-12-30 |
 | The rest of *Faster and lighter* | not submitted | stays in the fork |
 
 (One pull request per feature: #14, #15 and #16 are replaced by the ones above, and #20 by #19.)
