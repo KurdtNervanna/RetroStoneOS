@@ -362,7 +362,8 @@ average of 4 runs (0.1.6.34), 6 runs (options only) and 2 runs (with the records
   states save and load. On the console, 1,188 pictures of *Star Fox 64* and *Mario Kart 64* are the same with both
   changes as with 0.1.6.34.
 - `mupen64plus-core/` must stay normal ARM code (`n64-cc.sh`): the recompiled game code calls it with a plain `bl`.
-- **New records** are needed for a new version of the emulator (a function that changed is compiled as without one).
+- **New records** are needed for a new version of the emulator, a changed patch or another GCC than 14.3.0. The build
+  stops with a message in these cases instead of using old ones. Other compiler options are not checked.
   Build with `$(RSOS_LIBRETRO_LOCAL) -fprofile-generate -fprofile-update=single` as the only options in `RSOS_CC_LAST`
   and an empty `RSOS_CC_REST`. Run the games with `GCOV_PREFIX=/run/<folder>` and `GCOV_PREFIX_STRIP=<number>`, the
   number of folders in the full path of the source folder on the PC (`/home/me/build/n64` = 4). Let each game end by
