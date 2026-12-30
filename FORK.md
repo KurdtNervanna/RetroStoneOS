@@ -49,7 +49,7 @@ Work on branches of its own, not part of a release:
 
 | Work | Branch | State |
 |---|---|---|
-| Steam streaming: games from a PC through Steam's own Remote Play | [`streaming`](https://github.com/KurdtNervanna/RetroStoneOS/tree/streaming) | a section in the menu; first streams from a real PC work, a whole game not played yet ([docs/streaming.md](docs/streaming.md)) |
+| Steam streaming: games from a PC through Steam's own Remote Play | [`streaming`](https://github.com/KurdtNervanna/RetroStoneOS/tree/streaming) | a section in the menu; works with a real PC, first game played ([docs/streaming.md](docs/streaming.md)) |
 | Video test: measures the console's video chip | [`video-test`](https://github.com/KurdtNervanna/RetroStoneOS/tree/video-test) | done, kept for reference: *Movies* was built from its results |
 
 ## What has been offered back to the official project

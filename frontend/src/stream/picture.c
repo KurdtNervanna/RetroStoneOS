@@ -15,6 +15,7 @@
 #include <libavutil/hwcontext_drm.h>
 
 #define RING 64
+#define REFUSED_MAX 5            /* starts of the video engine that fail, one after the other */
 
 static struct {
 	int drm_fd, efd;
@@ -28,6 +29,10 @@ static struct {
 	struct pic_times ring[RING];
 	int64_t n;                   /* pictures given to the decoder */
 	int last;                    /* their last number from the PC */
+	uint8_t sps[128];            /* the stream's description, as last seen */
+	size_t sps_len;
+	bool refused;                /* the video engine did not start */
+	int refusals;
 	bool hw_used;
 	pthread_mutex_t mu;
 	AVFrame *newest;
@@ -46,15 +51,18 @@ int64_t mono_us(void)
 
 static enum AVPixelFormat pick_format(AVCodecContext *cc, const enum AVPixelFormat *f)
 {
-	const enum AVPixelFormat *first = f;
-
 	(void)cc;
-	if (P.hw)
+	if (P.hw) {
 		for (; *f != AV_PIX_FMT_NONE; f++)
 			if (*f == AV_PIX_FMT_DRM_PRIME)
 				return *f;
+		/* asked again without it: it did not start. Pictures from
+		 * software would be of no use, the screen does not take them */
+		P.refused = true;
+		return AV_PIX_FMT_NONE;
+	}
 	/* the last one is the software format */
-	for (f = first; f[0] != AV_PIX_FMT_NONE && f[1] != AV_PIX_FMT_NONE; f++)
+	for (; f[0] != AV_PIX_FMT_NONE && f[1] != AV_PIX_FMT_NONE; f++)
 		;
 	return *f;
 }
@@ -150,6 +158,68 @@ int picture_start(void)
 		return -1;
 	}
 	P.last = -1;
+	P.sps_len = 0;
+	P.refused = false;
+	return 0;
+}
+
+/* The stream's description (SPS) in a whole picture: its length, 0 = none.
+ * It comes first, so the search ends at the picture itself. */
+static size_t find_sps(const uint8_t *d, size_t len, const uint8_t **sps)
+{
+	for (size_t i = 0; i + 3 < len; i++) {
+		size_t end;
+		int type;
+
+		if (d[i] || d[i + 1] || d[i + 2] != 1)
+			continue;
+		type = d[i + 3] & 0x1f;
+		if (type >= 1 && type <= 5)
+			return 0;
+		if (type != 7)
+			continue;
+		for (end = i + 3; end + 2 < len && (d[end] || d[end + 1] || d[end + 2] > 1); end++)
+			;
+		if (end + 2 >= len)
+			end = len;
+		*sps = d + i + 3;
+		return end - (i + 3);
+	}
+	return 0;
+}
+
+/*
+ * The PC changes its encoder in the middle of a stream (a game that needs the
+ * whole graphics chip), or the size. FFmpeg would set the video engine up again
+ * while it still holds the pictures of before: twice the memory, more than
+ * there is. So a new description gets a new decoder, after the old one is gone.
+ * The picture that brings it needs none of the earlier ones.
+ */
+static int check_sps(const uint8_t *data, size_t len)
+{
+	const uint8_t *sps;
+	size_t n = find_sps(data, len, &sps);
+	int last = P.last;
+
+	if (!n)
+		return 0;
+	if (n > sizeof(P.sps))
+		n = sizeof(P.sps);
+	if (P.refused || (P.sps_len && (P.sps_len != n || memcmp(P.sps, sps, n)))) {
+		struct pic_times t;
+		AVFrame *f = picture_take(&t);
+
+		if (f) {
+			av_frame_free(&f);
+			picture_skipped(t.frame);
+		}
+		fprintf(stderr, "picture: %s\n", P.refused ? "trying the video engine again" : "the PC changed the stream");
+		if (picture_start() < 0)
+			return -1;
+		P.last = last;
+	}
+	memcpy(P.sps, sps, n);
+	P.sps_len = n;
 	return 0;
 }
 
@@ -214,6 +284,18 @@ int picture_submit(const uint8_t *data, size_t len, int frame)
 	P.last = frame;
 
 	picture_note(frame, PIC_DECODING);
+	if (check_sps(P.buf, len) < 0) {
+		picture_note(frame, PIC_BAD);
+		return -1;
+	}
+	if (P.refused) {
+		/* until the next full picture, which the PC is asked for */
+		pthread_mutex_lock(&P.mu);
+		P.c.errors++;
+		pthread_mutex_unlock(&P.mu);
+		picture_note(frame, PIC_BAD);
+		return -1;
+	}
 	P.pkt->data = P.buf;
 	P.pkt->size = (int)len;
 	P.pkt->pts = P.n++;
@@ -230,11 +312,18 @@ int picture_submit(const uint8_t *data, size_t len, int frame)
 		if (P.frame->decode_error_flags)
 			bad = true;
 		out = true;
+		P.refusals = 0;
 		picture_note(done.frame, PIC_DECODED);
 		publish(P.frame, &done);
 	}
 	if (r < 0 && r != AVERROR(EAGAIN)) {
 		static int told;
+
+		if (P.refused && P.sps_len) {
+			/* with the next full picture, which the PC now sends */
+			P.sps_len = 0;
+			P.refusals++;
+		}
 
 		if (told++ < 10)
 			fprintf(stderr, "picture %d: %s\n", frame, av_err2str(r));
@@ -285,6 +374,11 @@ void picture_counts(struct pic_counts *c)
 	*c = P.c;
 	memset(&P.c, 0, sizeof(P.c));
 	pthread_mutex_unlock(&P.mu);
+}
+
+bool picture_failed(void)
+{
+	return P.refusals >= REFUSED_MAX;
 }
 
 bool picture_hw(void)

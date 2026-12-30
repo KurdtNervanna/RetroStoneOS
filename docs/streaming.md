@@ -21,6 +21,12 @@ Branch `streaming`, not part of any release yet. What has been tried on a real c
 | Select + Start | back to the console's menu |
 | Select + X | the Steam button |
 | Select + Y | shows or hides the numbers (pictures per second, delays) |
+| Select + stick | the right stick: the camera |
+| Select + L, Select + R | the stick buttons L3 and R3 |
+| Select, pressed shortly | the Xbox controller's Back (View) button |
+
+The last three are for the console's own controls, which have one stick. The other buttons work while Select is held, so
+L2 and R2 still aim and shoot while the stick turns the camera. A controller with two sticks needs none of this.
 
 The list says *a game is running* when the PC is busy with a game. Starting a stream then takes over its screen: somebody
 may be playing there.
@@ -29,6 +35,9 @@ When something is in the way, the console says what: the PC does not answer, nob
 Play is off, a firewall...
 
 Steam stays in Big Picture on the PC when you leave.
+
+A game that needs all of the PC gets fewer pictures a second, here too. The console shows 640x480 (1280x720 on a TV): a
+lower resolution in the game's own settings looks the same here and lets the PC breathe.
 
 ## Status
 
@@ -45,10 +54,20 @@ Tried on a RetroStone2 Pro (RetroStoneOS 0.1.6.35, network cable) with a PC that
 | buttons | the built-in ones arrive as an Xbox controller |
 | processor | 75 % idle; 13 % of the memory |
 
-A second stream, while a game kept the PC busy, only got about 20 pictures a second, and the sound had gaps.
+Played by hand: Palworld, about five minutes in three streams, with the game at 2560x1600 on the PC. The player: "plays
+surprisingly well". The PC made 18 to 39 pictures a second (Steam's log: the game took 34 to 50 ms for each); from the
+network to the screen they took 14 to 22 ms. 0 to 5 % of the pictures did not arrive, and there were 66 short gaps in the sound.
 
-Not tried yet: a game played by hand from start to end, Wi-Fi, a TV (HDMI, 1280x720), Bluetooth headphones, a second
-controller, sleeping during a stream. On HDMI and with headphones it is written to work.
+The third stream stopped: the game left the graphics chip so little time that Steam changed to its software encoder. The
+video engine was then set up a second time, for which there was no memory. Fixed since: `picture.c` starts a new decoder
+when the stream's description changes, and FFmpeg takes less memory and gives it back
+(`buildroot-external/board/retrostone2/patches/ffmpeg`, 0003 and 0004). Tried on the console with recordings that change
+the encoder and the size in the middle: at 640x400 at least 74 of the 96 MB for video stay free (before: 14), at 1280x720
+at least 41, and no picture is refused. If the video engine does not start any more, the menu says so.
+
+Not tried yet: the camera with Select in a game, a stream in which the real PC changes its encoder again, Wi-Fi, a TV
+(HDMI, 1280x720), Bluetooth headphones, an Xbox or PlayStation controller, sleeping during a stream. They are written to
+work.
 
 ## How it is made
 
@@ -62,6 +81,7 @@ controller, sleeping during a stream. On HDMI and with headphones it is written 
 | `frontend/src/stream/picture.c` | the picture: H.264, decoded by the A20's video engine; a late picture is skipped, never queued |
 | `frontend/src/stream/sound.c` | the sound: Opus or plain samples, to the speaker, HDMI or headphones |
 | `frontend/src/stream/pads.c` | the console's controllers, as Xbox pads by position |
+| `frontend/src/stream/one_stick.c` | the console's own controls: Select makes the stick the right one |
 | `frontend/src/stream/why.h` | the exit status: why it ended |
 
 The section is there when `/usr/bin/rsos-stream` and `/usr/bin/rsos-steam` are installed (package `rsos-stream`). While
@@ -91,7 +111,7 @@ update can break streaming until the library follows.
 
 ## Tests
 
-`make check-stream` (in `check`): the menu's screens with `tests/fake-rsos-stream.sh` in place of the program (the list,
+`make check-stream` (in `check`): the one stick as two (`tests/test_stream.c`), then the menu's screens with `tests/fake-rsos-stream.sh` in place of the program (the list,
 pairing, cancelling, a wrong code, forgetting; one search at a time, which ends with the screen), then streams from start
 to end in the real menu, one of them breaking off.
 

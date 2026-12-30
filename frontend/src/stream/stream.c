@@ -18,7 +18,8 @@
  * src/display.c, sound.c with src/audio, pads.c with src/input.
  *
  * Select + Start leaves (the game goes on on the PC), Select + X is the
- * Steam button, Select + Y shows the numbers.
+ * Steam button, Select + Y shows the numbers. On the console's own controls
+ * Select also makes the one stick the right one (one_stick.h).
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -61,6 +62,7 @@ struct opts {
 static volatile sig_atomic_t g_stop;
 static volatile sig_atomic_t g_ended;    /* the stream is over */
 static volatile sig_atomic_t g_connected;
+static bool g_no_video;                  /* run(): the video engine gave up */
 static IHS_Session *g_session;           /* set while it runs */
 
 static void on_signal(int s)
@@ -394,8 +396,9 @@ static void counts_add(struct pic_counts *a, const struct pic_counts *b)
 /* -------------------------------------------------------------- loop */
 
 /*
- * Runs until the stream ends, the player leaves or the time is up. live: a
- * stream (buttons, the network); else a recording.
+ * Runs until the stream ends, the player leaves or the time is up, or there
+ * are no pictures to show any more (g_no_video). live: a stream (buttons, the
+ * network); else a recording.
  */
 static void run(const struct opts *o, bool live, volatile sig_atomic_t *over)
 {
@@ -494,9 +497,14 @@ static void run(const struct opts *o, bool live, volatile sig_atomic_t *over)
 				picture_skipped(next_t.frame);
 				if (r == -EINVAL && refused > 100) {
 					fprintf(stderr, "the screen does not take these pictures\n");
+					g_no_video = true;
 					break;
 				}
 			}
+		}
+		if (picture_failed()) {
+			g_no_video = true;
+			break;
 		}
 
 		now = mono_us();
@@ -861,6 +869,8 @@ static int stream(const struct opts *o, const struct steam *s, const struct stea
 	sound_stop();
 	if (r && !g_stop)
 		return sorry("Steam opened no stream: is a firewall in the way?", WHY_NO_STREAM);
+	if (g_no_video && !g_stop)
+		return sorry("the video engine does not start", WHY_NO_VIDEO);
 	if (broke && !g_stop)
 		return sorry("the stream broke off", WHY_BROKE_OFF);
 	return r;
@@ -1010,7 +1020,7 @@ static int play_file(const struct opts *o)
 			fd.over = 1;
 			pthread_join(th, NULL);
 			printf("%u pictures were given to the decoder late\n", fd.late);
-			r = 0;
+			r = g_no_video ? WHY_NO_VIDEO : WHY_OK;
 		}
 	}
 	console_close();

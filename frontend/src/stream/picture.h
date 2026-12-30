@@ -50,6 +50,8 @@ AVFrame *picture_take(struct pic_times *t);
 void picture_skipped(int frame);
 /* Counts since the last call. */
 void picture_counts(struct pic_counts *c);
+/* The video engine does not start any more, also when tried again. */
+bool picture_failed(void);
 /* The video engine is decoding (false: software). */
 bool picture_hw(void);
 
