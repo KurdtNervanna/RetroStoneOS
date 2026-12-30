@@ -5561,16 +5561,16 @@ msgid "Search: %s (%s)"
 msgstr ""
 
 #. TRANSLATORS: toast after X in a game list
-#: src/ui/view_gamelist.c:1307
+#: src/ui/view_gamelist.c:1325
 msgid "Added to favorites"
 msgstr ""
 
-#: src/ui/view_gamelist.c:1308
+#: src/ui/view_gamelist.c:1326
 msgid "Removed from favorites"
 msgstr ""
 
 #. TRANSLATORS: header of the "Search all games" results; %s is the text searched
-#: src/ui/view_gamelist.c:2092
+#: src/ui/view_gamelist.c:2110
 #, c-format
 msgid "Search: %s"
 msgstr ""
