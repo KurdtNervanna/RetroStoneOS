@@ -4,7 +4,13 @@
  *   rsos-stream find                      which PCs run Steam
  *   rsos-stream pair PC                   shows a code to type into Steam
  *   rsos-stream play PC [WHAT]            Big Picture; "desktop"; a game's number
+ *   rsos-stream watch FILE                the PCs, kept up to date in FILE (steam.h)
+ *   rsos-stream forget NUMBER             a PC of that list: its key goes
  *   rsos-stream file FILE.h264            shows a recording the same way (tests)
+ *
+ * The menu's Steam section (src/ui/steam_ui.c) uses watch, pair --null --code
+ * FILE and forget, and starts "play --menu" through rsos-steam. Its exit
+ * status says why it ended (why.h).
  *
  * PC: its name or its address. The PC runs nothing but Steam: this is its own
  * Remote Play, spoken by ihslib (LGPLv3, a shared library of its own).
@@ -25,6 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sys/prctl.h>
 #include <unistd.h>
 
 #include <drm_fourcc.h>
@@ -38,15 +45,17 @@
 
 #include "../board_apply.h"
 #include "../font8x8.h"
+#include "../gfx/font.h"
+#include "../i18n/i18n.h"
 #include "pads.h"
 #include "picture.h"
 #include "sound.h"
 #include "steam.h"
 
 struct opts {
-	const char *cmd, *host, *what, *state, *dump, *log;
+	const char *cmd, *host, *what, *state, *dump, *log, *code, *fonts;
 	int w, h, fps, kbit, seconds;
-	bool null, stretch, numbers, no_bt, verbose, end;
+	bool null, stretch, numbers, no_bt, verbose, end, menu;
 };
 
 static volatile sig_atomic_t g_stop;
@@ -72,6 +81,9 @@ static struct {
 	struct input *in;
 	struct audio_config ac;
 	bool numbers, stretch;
+	bool fonts;              /* text as in the menu, else 8x8 letters */
+	const char *hint;        /* from the menu, in its language: instead of our own words */
+	const char *code;        /* the file for the code (pair) */
 	int w, h;                /* of the pictures on the screen */
 } C;
 
@@ -126,6 +138,9 @@ static int console_open(const struct opts *o)
 	C.on = true;
 	C.numbers = o->numbers;
 	C.stretch = o->stretch;
+	i18n_set_language(getenv("RSOS_LANG"));     /* which Chinese or Japanese letters */
+	font_setup_dir(o->fonts);
+	C.fonts = font_get(NULL, 24) != NULL;
 	return 0;
 }
 
@@ -169,6 +184,42 @@ static int any_drm_fd(void)
 	return fd;
 }
 
+/* say() with the menu's fonts, at the menu's size. */
+static void say_in_font(const char *t)
+{
+	enum { W = 640, H = 480, LINES = 14 };
+	const struct display_surface *s = display_set_game_surface(W, H, DRM_FORMAT_XRGB8888, 0);
+	struct font *f = font_get(NULL, 24), *big = font_get(NULL, 96);
+	struct text_line l[LINES];
+	struct gfx_surface g;
+	int i, n, h = 0, y;
+
+	if (!s)
+		return;
+	C.w = C.h = 0;
+	display_set_scaling(DISPLAY_SCALE_ASPECT, 4.0 / 3.0);
+	i = display_begin_frame(200);
+	if (i < 0)
+		return;
+	gfx_surface_init(&g, s->buffers[i].pixels, W, H, s->buffers[i].stride / 4);
+	gfx_fill(&g, 0, 0, W, H, 0xff101114);
+	n = font_wrap(f, t, W - 60, l, LINES);
+	for (int k = 0; k < n; k++)
+		h += t[l[k].start] == '#' ? 130 : 36;    /* "#1234": the code, large */
+	y = (H - h) / 2;
+	for (int k = 0; k < n; k++) {
+		bool code = t[l[k].start] == '#';
+		struct font *use = code ? big : f;
+		const char *p = t + l[k].start + code;
+		int len = l[k].len - code, row = code ? 130 : 36;
+
+		font_draw(&g, use, (W - font_text_width(use, p, len)) / 2, font_baseline_in_box(use, y, row), p, len,
+			  code ? 0xffffffff : 0xffd8dade);
+		y += row;
+	}
+	display_present();
+}
+
 /* A few words in the middle of an empty screen, lines split at '\n'. */
 static void say(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void say(const char *fmt, ...)
@@ -182,6 +233,10 @@ static void say(const char *fmt, ...)
 	vsnprintf(t, sizeof(t), fmt, ap);
 	va_end(ap);
 	fprintf(stderr, "%s\n", t);
+	if (C.on && C.fonts) {
+		say_in_font(t);
+		return;
+	}
 	if (!C.on || !(s = display_set_game_surface(320, 240, DRM_FORMAT_XRGB8888, 0)))
 		return;
 	C.w = C.h = 0;
@@ -711,20 +766,46 @@ static void show_code(const char *code, const struct steam_pc *pc, void *user)
 	}
 	printf("code %s: type it into the window Steam opens on %s\n", code, pc->info.hostname);
 	fflush(stdout);
+	if (C.code) {
+		FILE *f = fopen(C.code, "we");
+
+		if (f) {
+			fprintf(f, "%s\n", code);
+			fclose(f);
+		}
+		return;
+	}
+	if (getenv("RSOS_STREAM_CODE")) {
+		say("%s\n\n#%s", getenv("RSOS_STREAM_CODE"), code);
+		return;
+	}
 	say("On %s, Steam asks for a code.\nType this one:\n \n#%s\n \n \n \nSelect + Start: stop", pc->info.hostname, code);
 }
 
-/* An error the player has to be able to read. */
-static int sorry(const char *err)
+/* The words of a moment that can last: the menu's, when it gave us some. */
+static void say_waiting(const char *fmt, const char *pc)
+{
+	if (C.hint)
+		say("%s", C.hint);
+	else
+		say(fmt, pc);
+}
+
+/* An error the player has to be able to read; from the menu: it says it. */
+static int sorry(const char *err, enum stream_why why)
 {
 	int64_t end = mono_us() + 6000000;
 
+	if (C.hint) {
+		fprintf(stderr, "%s\n", err);
+		return why;
+	}
 	say("%s", err);
 	while (C.on && !g_stop && mono_us() < end) {
 		idle(NULL);
 		usleep(20000);
 	}
-	return 1;
+	return why;
 }
 
 static int stream(const struct opts *o, const struct steam *s, const struct steam_ticket *t)
@@ -742,11 +823,11 @@ static int stream(const struct opts *o, const struct steam *s, const struct stea
 	int64_t end = mono_us() + 15000000;
 	volatile sig_atomic_t never = 0;
 	bool broke;
-	int r = 1;
+	int r = WHY_STOPPED;
 
 	g_session = IHS_SessionCreate(&cfg, &t->session);
 	if (!g_session)
-		return sorry("no network for the stream");
+		return sorry("no network for the stream", WHY_NO_NETWORK);
 	IHS_SessionSetLogFunction(g_session, o->verbose ? cb_log_all : cb_log);
 	IHS_SessionSetClientCapabilities(g_session, &caps);
 	IHS_SessionSetSessionCallbacks(g_session, &on, (void *)o);
@@ -762,7 +843,7 @@ static int stream(const struct opts *o, const struct steam *s, const struct stea
 			pads_update(C.in);
 			IHS_SessionHIDNotifyDeviceChange(g_session);
 			run(o, true, &never);
-			r = 0;
+			r = WHY_OK;
 			pads_release();
 			usleep(30000);           /* the last report goes out */
 			if (o->end && !g_ended) {
@@ -779,9 +860,9 @@ static int stream(const struct opts *o, const struct steam *s, const struct stea
 	g_session = NULL;
 	sound_stop();
 	if (r && !g_stop)
-		return sorry("Steam opened no stream: is a firewall in the way?");
+		return sorry("Steam opened no stream: is a firewall in the way?", WHY_NO_STREAM);
 	if (broke && !g_stop)
-		return sorry("the stream broke off");
+		return sorry("the stream broke off", WHY_BROKE_OFF);
 	return r;
 }
 
@@ -803,18 +884,19 @@ static int play(const struct opts *o, struct steam *s)
 		}
 	}
 	if (!o->null && console_open(o) < 0)
-		return 1;
-	say("Looking for Steam on\n%s", o->host);
+		return WHY_FAILED;
+	say_waiting("Looking for Steam on\n%s", o->host);
 	r = steam_find(s, o->host, &pc, 1, 8000, err, sizeof(err)) < 0;
 	if (!r) {
 		w.pads = pads_count(C.in);
-		say("%s\n \nSteam starts the stream", pc.info.hostname);
+		if (!C.hint)
+			say("%s\n \nSteam starts the stream", pc.info.hostname);
 		r = steam_start(s, &pc, &w, &t, err, sizeof(err)) < 0;
 	}
 	if (r) {
-		r = g_stop ? 1 : sorry(err);
+		r = g_stop ? WHY_STOPPED : sorry(err, s->why);
 	} else if (picture_init(C.on ? display_get_drm_fd() : any_drm_fd(), o->dump) < 0) {
-		r = 1;
+		r = sorry("the video engine is not there", WHY_NO_VIDEO);
 	} else {
 		r = stream(o, s, &t);
 	}
@@ -831,12 +913,12 @@ static int pair(const struct opts *o, struct steam *s)
 	int r;
 
 	if (!o->null && console_open(o) < 0)
-		return 1;
+		return WHY_FAILED;
 	say("Looking for Steam on\n%s", o->host);
 	r = steam_find(s, o->host, &pc, 1, 8000, err, sizeof(err)) < 0 || steam_pair(s, &pc, err, sizeof(err)) < 0;
-	if (r && !g_stop)
-		sorry(err);
-	else if (!r && C.on)
+	if (r)
+		r = g_stop ? WHY_STOPPED : sorry(err, s->why);
+	else if (C.on)
 		sleep(3);
 	console_close();
 	return r;
@@ -855,7 +937,7 @@ static int find(struct steam *s)
 		fprintf(stderr, "%s\n", err);
 	else if (!n)
 		fprintf(stderr, "no PC with Steam answers\n");
-	return n <= 0;
+	return n < 0 ? s->why : n ? WHY_OK : WHY_NO_PC;
 }
 
 /* --------------------------------------------------------- recording */
@@ -945,25 +1027,32 @@ static int usage(void)
 		"rsos-stream find\n"
 		"rsos-stream pair PC                           (its name or address)\n"
 		"rsos-stream play PC [steam|desktop|NUMBER]    (a Steam game's number)\n"
+		"rsos-stream watch FILE\n"
+		"rsos-stream forget NUMBER\n"
 		"rsos-stream file FILE.h264\n"
 		"  --size WxH (640x480)  --fps N (60)  --bitrate KBIT  --time SECONDS\n"
 		"  --stretch  --numbers  --no-bluetooth  --end (end the game on the PC too)\n"
 		"  --state DIR (/data/rsos/stream)  --log FILE.csv  --dump FILE.h264\n"
-		"  --null (no screen, sound, buttons)  --verbose\n");
+		"  --null (no screen, sound, buttons)  --verbose\n"
+		"  --code FILE (pair: the code goes there)  --fonts DIR (/usr/share/rsos/fonts)\n"
+		"  --menu (started by it: errors are only the exit status, why.h)\n");
 	return 2;
 }
 
 int main(int argc, char **argv)
 {
-	enum { O_SIZE = 256, O_FPS, O_RATE, O_TIME, O_STRETCH, O_NUMBERS, O_NOBT, O_END, O_STATE, O_LOG, O_DUMP, O_NULL, O_VERBOSE };
+	enum { O_SIZE = 256, O_FPS, O_RATE, O_TIME, O_STRETCH, O_NUMBERS, O_NOBT, O_END, O_STATE, O_LOG, O_DUMP, O_NULL,
+	       O_VERBOSE, O_CODE, O_FONTS, O_MENU };
 	static const struct option lo[] = {
 		{ "size", 1, NULL, O_SIZE }, { "fps", 1, NULL, O_FPS }, { "bitrate", 1, NULL, O_RATE },
 		{ "time", 1, NULL, O_TIME }, { "stretch", 0, NULL, O_STRETCH }, { "numbers", 0, NULL, O_NUMBERS },
 		{ "no-bluetooth", 0, NULL, O_NOBT }, { "end", 0, NULL, O_END }, { "state", 1, NULL, O_STATE },
 		{ "log", 1, NULL, O_LOG }, { "dump", 1, NULL, O_DUMP }, { "null", 0, NULL, O_NULL },
-		{ "verbose", 0, NULL, O_VERBOSE }, { NULL, 0, NULL, 0 },
+		{ "verbose", 0, NULL, O_VERBOSE }, { "code", 1, NULL, O_CODE }, { "fonts", 1, NULL, O_FONTS },
+		{ "menu", 0, NULL, O_MENU }, { NULL, 0, NULL, 0 },
 	};
-	struct opts o = { .state = "/data/rsos/stream", .w = 640, .h = 480, .fps = 60 };
+	struct opts o = { .state = "/data/rsos/stream", .w = 640, .h = 480, .fps = 60,
+			  .fonts = "/usr/share/rsos/fonts" };
 	struct sigaction sa = { .sa_handler = on_signal };
 	struct steam s = { .idle = idle, .code = show_code };
 	char err[300] = "";
@@ -987,6 +1076,9 @@ int main(int argc, char **argv)
 		case O_DUMP: o.dump = optarg; break;
 		case O_NULL: o.null = true; break;
 		case O_VERBOSE: o.verbose = true; break;
+		case O_CODE: o.code = optarg; break;
+		case O_FONTS: o.fonts = optarg; break;
+		case O_MENU: o.menu = true; break;
 		default: return usage();
 		}
 	}
@@ -1010,13 +1102,22 @@ int main(int argc, char **argv)
 	sigaction(SIGINT, &sa, NULL);
 	sigaction(SIGTERM, &sa, NULL);
 	signal(SIGPIPE, SIG_IGN);
+	C.code = o.code;
+	if (o.menu) {
+		C.hint = getenv("RSOS_STREAM_HINT");
+		if (!C.hint)
+			C.hint = "...";
+	}
+	/* helpers of the menu's screen: they end with it */
+	if (o.code || !strcmp(o.cmd, "watch"))
+		prctl(PR_SET_PDEATHSIG, SIGTERM);
 	if (!strcmp(o.cmd, "file"))
 		return play_file(&o);
 
 	s.verbose = o.verbose;
 	if (steam_open(&s, o.state, err, sizeof(err)) < 0) {
 		fprintf(stderr, "%s\n", err);
-		return 1;
+		return s.why;
 	}
 	if (!strcmp(o.cmd, "find"))
 		r = find(&s);
@@ -1024,6 +1125,10 @@ int main(int argc, char **argv)
 		r = pair(&o, &s);
 	else if (!strcmp(o.cmd, "play"))
 		r = play(&o, &s);
+	else if (!strcmp(o.cmd, "watch"))
+		r = steam_watch(&s, o.host, err, sizeof(err)) < 0 ? sorry(err, s.why) : WHY_OK;
+	else if (!strcmp(o.cmd, "forget"))
+		r = steam_forget(&s, o.host, err, sizeof(err)) < 0 ? sorry(err, s.why) : WHY_OK;
 	else
 		r = usage();
 	steam_close(&s);

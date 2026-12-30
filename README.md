@@ -218,6 +218,7 @@ program also builds and tests on a PC: `cd frontend && make check`. Details: [do
 | [native-games.md](docs/native-games.md) · [ports/README.md](ports/README.md) | Ports: native games, HDMI switching, N64 pad layouts; building a port |
 | [store-ports.md](docs/store-ports.md) · [store-design.md](docs/store-design.md) | The game store: ports made from your own ROM |
 | [movies.md](docs/movies.md) | Movies: which videos play, the buttons, a HandBrake preset |
+| [streaming.md](docs/streaming.md) | Steam streaming: games from a PC (branch `streaming`, not in a release yet) |
 | [bluetooth-audio.md](docs/bluetooth-audio.md) | Bluetooth headphones (A2DP): routing, pairing, what to measure |
 | [pro-storage.md](docs/pro-storage.md) | RetroStone2 Pro: eMMC and M.2 storage, starter card; game covers, multi-disc games, memory speed |
 | [translating.md](docs/translating.md) | Adding or fixing a translation |

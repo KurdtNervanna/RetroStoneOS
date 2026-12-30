@@ -1,6 +1,7 @@
 /* steam.c - see steam.h. */
 #include "steam.h"
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
@@ -18,6 +19,8 @@
 #define FIND_AGAIN_MS 1000
 #define PAIR_MS 180000           /* somebody has to walk to the PC */
 #define START_MS 45000           /* Steam opens Big Picture or a game first */
+#define GONE_MS 9000             /* no answer for so long: the PC is off */
+#define PCS 16
 
 /* What the callbacks have to say; they run inside IHS_ClientUpdate(). */
 struct job {
@@ -82,7 +85,8 @@ static int line_save(const struct steam *s, const char *name, uint64_t id, const
 	return 0;
 }
 
-static bool line_load(const struct steam *s, const char *name, uint64_t *id, uint8_t *key)
+/* note (64 letters at most, may be NULL): what line_save() was given. */
+static bool line_load(const struct steam *s, const char *name, uint64_t *id, uint8_t *key, char *note)
 {
 	char path[300], line[256] = "", k[65] = "";
 	bool ok;
@@ -95,6 +99,12 @@ static bool line_load(const struct steam *s, const char *name, uint64_t *id, uin
 	ok = fgets(line, sizeof(line), f) && sscanf(line, "%16" SCNx64 " %64s", id, k) == 2 && strlen(k) == 64 &&
 	     unhex(key, k, 32);
 	fclose(f);
+	if (ok && note) {
+		int at = 16 + 1 + 64 + 1;
+
+		line[strcspn(line, "\n")] = 0;
+		snprintf(note, 65, "%.64s", (int)strlen(line) > at ? line + at : "?");
+	}
 	memset(line, 0, sizeof(line));
 	memset(k, 0, sizeof(k));
 	return ok;
@@ -166,7 +176,8 @@ static void on_found(IHS_Client *cl, const IHS_HostInfo *h, void *ctx)
 	p->info = *h;
 	snprintf(p->addr, sizeof(p->addr), "%s", addr);
 	pc_file(file, sizeof(file), h->clientId);
-	p->paired = line_load(s, file, &account, key);
+	p->paired = line_load(s, file, &account, key, NULL);
+	p->seen = mono_us();
 	memset(key, 0, sizeof(key));
 	if (i == j->n)
 		j->n++;
@@ -326,12 +337,42 @@ static const char *stream_text(int r)
 	}
 }
 
-static int fail(char *err, size_t n, const char *why, int code)
+static enum stream_why auth_why(int r)
 {
+	switch (r) {
+	case IHS_AuthorizationDenied: return WHY_DENIED;
+	case IHS_AuthorizationNotLoggedIn: return WHY_NOT_SIGNED_IN;
+	case IHS_AuthorizationOffline: return WHY_OFFLINE;
+	case IHS_AuthorizationBusy: return WHY_BUSY;
+	default: return WHY_CODE;
+	}
+}
+
+static enum stream_why stream_why(int r)
+{
+	switch (r) {
+	case IHS_StreamingUnauthorized: return WHY_DENIED;
+	case IHS_StreamingScreenLocked: return WHY_LOCKED;
+	case IHS_StreamingBusy:
+	case IHS_StreamingBroadcastingActive:
+	case IHS_StreamingVRActive: return WHY_BUSY;
+	case IHS_StreamingDriversNotInstalled: return WHY_DRIVERS;
+	case IHS_StreamingDisabled: return WHY_SWITCHED_OFF;
+	case IHS_StreamingPINRequired: return WHY_PIN;
+	case IHS_StreamingInvisible: return WHY_OFFLINE;
+	case IHS_StreamingGameLaunchFailed: return WHY_GAME;
+	case IHS_StreamingTimeout: return WHY_NO_ANSWER;
+	default: return WHY_FAILED;
+	}
+}
+
+static int fail(struct steam *s, enum stream_why why, char *err, size_t n, const char *text, int code)
+{
+	s->why = why;
 	if (code > 0)
-		snprintf(err, n, "%s (%d)", why, code);
+		snprintf(err, n, "%s (%d)", text, code);
 	else
-		snprintf(err, n, "%s", why);
+		snprintf(err, n, "%s", text);
 	return -1;
 }
 
@@ -349,24 +390,21 @@ int steam_open(struct steam *s, const char *dir, char *err, size_t n)
 
 	snprintf(s->dir, sizeof(s->dir), "%s", dir);
 	if (mkdir(dir, 0700) < 0 && errno != EEXIST) {
-		snprintf(err, n, "%s: %s", dir, strerror(errno));
-		return -1;
+		return fail(s, WHY_FAILED, err, n, strerror(errno), 0);
 	}
-	if (!line_load(s, "console", &s->id, s->key)) {
+	if (!line_load(s, "console", &s->id, s->key, NULL)) {
 		if (getrandom(&s->id, sizeof(s->id), 0) != sizeof(s->id) || getrandom(s->key, 32, 0) != 32)
-			return fail(err, n, "no random numbers", 0);
+			return fail(s, WHY_FAILED, err, n, "no random numbers", 0);
 		s->id |= 1;
 		r = line_save(s, "console", s->id, s->key, NAME);
-		if (r < 0) {
-			snprintf(err, n, "%s: %s", dir, strerror(-r));
-			return -1;
-		}
+		if (r < 0)
+			return fail(s, WHY_FAILED, err, n, strerror(-r), 0);
 	}
 	IHS_Init();
 	cfg = steam_config(s, s->key);
 	s->cl = IHS_ClientCreatePolled(&cfg);
 	if (!s->cl)
-		return fail(err, n, "no network", 0);
+		return fail(s, WHY_NO_NETWORK, err, n, "no network", 0);
 	IHS_ClientSetLogFunction(s->cl, s->verbose ? log_all : log_line);
 	IHS_ClientSetDiscoveryCallbacks(s->cl, &found_cb, s);
 	IHS_ClientSetAuthorizationCallbacks(s->cl, &pair_cb, s);
@@ -399,7 +437,7 @@ int steam_find(struct steam *s, const char *want, struct steam_pc *pc, int max, 
 	if (want && IHS_IPAddressFromString(&t.ip, want))
 		IHS_ClientSetDiscoveryTargets(s->cl, &t, 1);
 	if (!IHS_ClientEnableDiscovery(s->cl))
-		return fail(err, n, "no network", 0);
+		return fail(s, WHY_NO_NETWORK, err, n, "no network", 0);
 	while (!j.done && !quit && mono_us() < end) {
 		int left = (int)((end - mono_us()) / 1000);
 
@@ -410,12 +448,116 @@ int steam_find(struct steam *s, const char *want, struct steam_pc *pc, int max, 
 	IHS_ClientDisableDiscovery(s->cl);
 	IHS_ClientUpdate(s->cl, NULL, NULL, NULL);
 	if (quit)
-		return fail(err, n, "stopped", 0);
+		return fail(s, WHY_STOPPED, err, n, "stopped", 0);
 	if (want && !j.n) {
+		s->why = WHY_NO_PC;
 		snprintf(err, n, "no Steam at %s: is it running?", want);
 		return -1;
 	}
 	return j.n;
+}
+
+/* The list steam_watch() keeps: who answers, then the paired ones that do not. */
+static size_t watch_text(struct steam *s, struct job *j, char *out, size_t max)
+{
+	int64_t now = mono_us();
+	struct dirent *de;
+	size_t len = 0;
+	DIR *d;
+
+	out[0] = 0;
+	for (int i = 0; i < j->n; i++) {
+		struct steam_pc *p = &j->pc[i];
+		char name[65];
+		int k;
+
+		if (now - p->seen > GONE_MS * 1000LL) {
+			j->pc[i--] = j->pc[--j->n];
+			continue;
+		}
+		for (k = 0; p->info.hostname[k] && k < (int)sizeof(name) - 1; k++)
+			name[k] = (unsigned char)p->info.hostname[k] < ' ' ? '_' : p->info.hostname[k];
+		name[k] = 0;
+		if (len < max)
+			len += (size_t)snprintf(out + len, max - len, "%016" PRIx64 "\t%s\t%s\t%s\n", p->info.clientId,
+						!p->paired ? "new" : p->info.gamesRunning ? "busy" : "ready", p->addr, name);
+	}
+	d = opendir(s->dir);
+	while (d && (de = readdir(d))) {
+		uint64_t account;
+		char id[17], note[65];
+		uint8_t key[32];
+
+		if (sscanf(de->d_name, "pc-%16[0-9a-f]", id) != 1 || strlen(de->d_name) != 19 || strstr(out, id) ||
+		    !line_load(s, de->d_name, &account, key, note))
+			continue;
+		memset(key, 0, sizeof(key));
+		if (len < max)
+			len += (size_t)snprintf(out + len, max - len, "%s\toff\t\t%s\n", id, note);
+	}
+	if (d)
+		closedir(d);
+	return len < max ? len : max - 1;
+}
+
+int steam_watch(struct steam *s, const char *file, char *err, size_t n)
+{
+	static char text[PCS * 2 * 180], old[sizeof(text)] = "\n";
+	struct steam_pc pc[PCS];
+	struct job j = { .s = s, .pc = pc, .max = PCS, .want = "" };
+	char tmp[300];
+	int64_t next = 0, look = 0;
+	int had = -1;
+
+	memset(pc, 0, sizeof(pc));
+	snprintf(tmp, sizeof(tmp), "%s.new", file);
+	if (!IHS_ClientEnableDiscovery(s->cl))
+		return fail(s, WHY_NO_NETWORK, err, n, "no network", 0);
+	s->job = &j;
+	while (!(s->idle && s->idle(s->user))) {
+		size_t len;
+
+		IHS_ClientUpdate(s->cl, NULL, NULL, NULL);
+		if (mono_us() >= next) {
+			next = mono_us() + FIND_AGAIN_MS * 1000LL;
+			IHS_ClientTriggerDiscovery(s->cl);
+		}
+		usleep(50000);
+		if (j.n == had && mono_us() < look)
+			continue;            /* a new PC is shown at once, the rest once a second */
+		look = mono_us() + 1000000;
+		len = watch_text(s, &j, text, sizeof(text));
+		had = j.n;
+		if (strcmp(text, old)) {
+			FILE *f = fopen(tmp, "we");
+			bool ok = f && fwrite(text, 1, len, f) == len;
+
+			if (f && fclose(f))
+				ok = false;
+			if (!ok || rename(tmp, file) < 0) {
+				int e = errno;
+
+				s->job = NULL;
+				unlink(tmp);
+				return fail(s, WHY_FAILED, err, n, strerror(e), 0);
+			}
+			strcpy(old, text);
+		}
+	}
+	s->job = NULL;
+	IHS_ClientDisableDiscovery(s->cl);
+	IHS_ClientUpdate(s->cl, NULL, NULL, NULL);
+	return 0;
+}
+
+int steam_forget(struct steam *s, const char *number, char *err, size_t n)
+{
+	char path[300];
+
+	if (strlen(number) != 16 || strspn(number, "0123456789abcdef") != 16)
+		return fail(s, WHY_USAGE, err, n, "not a PC's number", 0);
+	snprintf(path, sizeof(path), "%s/pc-%s", s->dir, number);
+	return unlink(path) < 0 ? fail(s, WHY_FAILED, err, n, strerror(errno), 0) : 0;
 }
 
 int steam_pair(struct steam *s, struct steam_pc *pc, char *err, size_t n)
@@ -427,12 +569,12 @@ int steam_pair(struct steam *s, struct steam_pc *pc, char *err, size_t n)
 
 	do {
 		if (getrandom(&r, sizeof(r), 0) != sizeof(r))
-			return fail(err, n, "no random numbers", 0);
+			return fail(s, WHY_FAILED, err, n, "no random numbers", 0);
 	} while (r % 10000 == 0);
 	snprintf(code, sizeof(code), "%04u", (unsigned)(r % 10000));
 	IHS_ClientSetSecretKey(s->cl, s->key);
 	if (!IHS_ClientAuthorizationRequest(s->cl, &pc->info, code))
-		return fail(err, n, "Steam could not be asked", 0);
+		return fail(s, WHY_NO_NETWORK, err, n, "Steam could not be asked", 0);
 	if (s->code)
 		s->code(code, pc, s->user);
 	quit = wait_for(s, &j, PAIR_MS, 0);
@@ -444,8 +586,9 @@ int steam_pair(struct steam *s, struct steam_pc *pc, char *err, size_t n)
 	if (!j.done)
 		IHS_ClientAuthorizationCancel(s->cl);
 	IHS_ClientUpdate(s->cl, NULL, NULL, NULL);
-	return quit ? fail(err, n, "stopped", 0) :
-	       fail(err, n, auth_text(j.done ? j.auth : IHS_AuthorizationTimedOut), j.done ? j.auth : 0);
+	return quit ? fail(s, WHY_STOPPED, err, n, "stopped", 0) :
+	       fail(s, auth_why(j.done ? j.auth : IHS_AuthorizationTimedOut), err, n,
+		    auth_text(j.done ? j.auth : IHS_AuthorizationTimedOut), j.done ? j.auth : 0);
 }
 
 int steam_start(struct steam *s, struct steam_pc *pc, const struct steam_wish *w, struct steam_ticket *t, char *err,
@@ -468,12 +611,12 @@ int steam_start(struct steam *s, struct steam_pc *pc, const struct steam_wish *w
 
 	memset(t, 0, sizeof(*t));
 	pc_file(file, sizeof(file), pc->info.clientId);
-	pc->paired = line_load(s, file, &account, key);
+	pc->paired = line_load(s, file, &account, key, NULL);
 	IHS_ClientSetSecretKey(s->cl, pc->paired ? key : s->key);
 	memset(key, 0, sizeof(key));
 	j.account = rq.keySteamId = account;
 	if (!IHS_ClientStreamingRequest(s->cl, &pc->info, &rq))
-		return fail(err, n, "Steam could not be asked", 0);
+		return fail(s, WHY_NO_NETWORK, err, n, "Steam could not be asked", 0);
 	quit = wait_for(s, &j, START_MS, PAIR_MS);
 	if (j.ok) {
 		t->session.steamId = j.account;
@@ -485,10 +628,11 @@ int steam_start(struct steam *s, struct steam_pc *pc, const struct steam_wish *w
 		IHS_ClientStreamingCancel(s->cl);
 	IHS_ClientUpdate(s->cl, NULL, NULL, NULL);
 	if (quit)
-		return fail(err, n, "stopped", 0);
+		return fail(s, WHY_STOPPED, err, n, "stopped", 0);
 	if (j.auth != -100)
-		return fail(err, n, auth_text(j.auth), j.auth);
+		return fail(s, auth_why(j.auth), err, n, auth_text(j.auth), j.auth);
 	if (!j.done)
-		return fail(err, n, j.coded ? auth_text(IHS_AuthorizationTimedOut) : stream_text(IHS_StreamingTimeout), 0);
-	return fail(err, n, stream_text(j.stream), j.stream);
+		return j.coded ? fail(s, WHY_CODE, err, n, auth_text(IHS_AuthorizationTimedOut), 0) :
+		       fail(s, WHY_NO_ANSWER, err, n, stream_text(IHS_StreamingTimeout), 0);
+	return fail(s, stream_why(j.stream), err, n, stream_text(j.stream), j.stream);
 }

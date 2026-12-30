@@ -5,7 +5,7 @@
  * Steam. No threads: everything happens in the calls below.
  *
  * What is kept, in one folder: who this console is ("console"), and a key for
- * each paired PC ("pc-<number>").
+ * each paired PC with its name ("pc-<number>").
  */
 #ifndef RSOS_STREAM_STEAM_H
 #define RSOS_STREAM_STEAM_H
@@ -16,10 +16,13 @@
 
 #include <ihslib.h>
 
+#include "why.h"
+
 struct steam_pc {
 	IHS_HostInfo info;
 	char addr[64];
 	bool paired;             /* there is a key; Steam can still say no */
+	int64_t seen;            /* its last answer, mono_us() */
 };
 
 struct steam {
@@ -34,6 +37,7 @@ struct steam {
 	void (*code)(const char *code, const struct steam_pc *pc, void *user);
 	void *user;
 	void *job;               /* what the callbacks report to */
+	enum stream_why why;     /* the last failure */
 };
 
 struct steam_wish {
@@ -55,6 +59,16 @@ void steam_close(struct steam *s);
  * one; NULL = all of them. How many, or -1. */
 int steam_find(struct steam *s, const char *want, struct steam_pc *pc, int max, int ms, char *err, size_t n);
 int steam_pair(struct steam *s, struct steam_pc *pc, char *err, size_t n);
+/*
+ * The PCs, kept up to date in file until idle() says stop: a line each,
+ *   <number> TAB <state> TAB <address> TAB <name>
+ * state: ready (paired), busy (paired, a game runs there), new (not paired),
+ * off (paired, does not answer: no address). Written beside and moved, and
+ * only when something changed.
+ */
+int steam_watch(struct steam *s, const char *file, char *err, size_t n);
+/* number: as in the list. Steam on the PC keeps its half of the pairing. */
+int steam_forget(struct steam *s, const char *number, char *err, size_t n);
 /* Pairs first when Steam does not know the console. */
 int steam_start(struct steam *s, struct steam_pc *pc, const struct steam_wish *w, struct steam_ticket *t, char *err,
 		size_t n);

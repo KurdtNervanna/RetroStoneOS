@@ -249,7 +249,7 @@ uipreview: $(UIPREVIEW)
 # ------------------------------------------------------------------ checks
 # Every module's tests. Paths are used as they are (BUILDDIR may be absolute).
 check: check-display check-host check-power check-transfer check-ui check-ui-assets check-loader check-splash \
-	check-board check-i18n check-frontend check-update check-b2 check-robust check-input check-video
+	check-board check-i18n check-frontend check-update check-b2 check-robust check-input check-video check-stream
 
 check-display: $(SELFTEST) $(KMS_TEST)
 	$(SELFTEST)
