@@ -935,6 +935,24 @@ nice -n 10 make O=~/rsos/output-release -j16
 the UART and the version string are common; the Raspberry Pi's command line
 has no debug arguments). Not part of the switch yet: `BR2_REPRODUCIBLE`.
 
+### No personal names in an image
+
+A build writes down who made it and where. Without care, everyone who downloads the image can read it:
+
+- the kernel's version line (`uname -a`, `/proc/version`) has the **user name and the name of the PC**;
+- programs that keep the paths of their source (FFmpeg and mpv do) have the **home folder**.
+
+For an image to publish:
+
+```sh
+export KBUILD_BUILD_USER=rsos KBUILD_BUILD_HOST=buildbox TZ=UTC   # before the kernel is built (else: make linux-rebuild)
+```
+
+Leave `KBUILD_BUILD_VERSION` and `KBUILD_BUILD_TIMESTAMP` alone: they change the length of a text in the kernel, and
+with it many addresses. For the paths, build in a folder that does not have a name in it, or replace the name in
+`target/` by one of the **same length** before the image is made. Then look for the names in the system image, the card
+image and the update package. The boot loader still shows the time zone of the build in its date.
+
 ## Adding packages
 
 Buildroot 2026.02 still uses the Linux 4.x kconfig, which has neither

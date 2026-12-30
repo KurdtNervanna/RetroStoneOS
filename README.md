@@ -16,7 +16,8 @@ layer cake, and every setting lives in one menu.
 > **[Steam](docs/streaming.md)** games and faster emulators. More in [What this fork adds](#what-this-fork-adds).
 > Its [Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases) update over the air (Settings > System
 > update). The official RetroStoneOS is [PaddleStroke/RetroStoneOS](https://github.com/PaddleStroke/RetroStoneOS).
-> **What is different from the official image, and what has been sent upstream: [FORK.md](FORK.md).**
+> **What is different from the official image, and what has been sent upstream: [FORK.md](FORK.md)
+> (every difference in detail: [docs/fork-differences.md](docs/fork-differences.md)).**
 
 <p align="center">
   <img src="docs/ui-previews/rsos-dark-v2-system-snes.png" width="32%" alt="System carousel">
