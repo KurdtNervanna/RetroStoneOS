@@ -550,6 +550,7 @@ static void plug_known(struct rig *r, uint16_t vendor, uint16_t product, uint16_
 	resolve_mapping(&r->in, &r->ext, kb, ab);
 	pad_release_all(&r->ext.own);
 	memset(r->ext.down, 0, sizeof(r->ext.down));
+	r->ext.guide = false;
 	r->ext.own.has_analog = has_left_stick(&r->ext, ab);
 	while (input_next_nav(&r->in, &ev))
 		;
@@ -727,8 +728,10 @@ static void known_pads(void)
 	key(&r, true, BTN_MODE, 1);
 	seen = next_hk(&r.in, IN_HK_MENU);
 	CHECK(seen, "Guide in a game opens the in-game menu");
-	CHECK(!input_quit_combo_held(&r.in), "Guide held (that switches many pads off) never ends a game");
+	CHECK(!input_quit_combo_held(&r.in), "Guide held (that switches many pads off) never ends an emulator's game");
+	CHECK(input_guide_held(&r.in), "it is seen for the native games, which have no menu of ours");
 	key(&r, true, BTN_MODE, 0);
+	CHECK(!input_guide_held(&r.in), "and released, it is not");
 
 	/* the first Xbox's pads: black and white are R1 and L1 */
 	for (int i = 0; i < 2; i++) {

@@ -133,9 +133,10 @@ The SDL names in a mapping mean what the database means by them for that kind of
 | `gc` | by label: `a` = A, `b` = B, `x` = X, `y` = Y, `rightshoulder` = Z, `lefttrigger`/`righttrigger` = L/R, `rightx`/`righty` = C stick | A = B, B = Y, X = A, Y = X (by position), Z = R1, L/R = L2/R2 | A confirms, B goes back |
 
 - N64 and GameCube pads have no Select: **Z + Start held 1 s** opens the in-game menu, held 5 s it stops a
-  game that hangs, like Select + Start on other pads.
+  game that hangs, like Select + Start on other pads. It quits a native game.
 - **Home / Guide / PS** (any pad that has one): opens the in-game menu. Holding it does nothing more: many
-  pads are switched off that way, which must not end the game.
+  pads are switched off that way, which must not end the game. Only a native game, which has no menu of ours, is
+  quit by holding it.
 - A **PlayStation pad's touch pad** is a device of its own with ABS_X and a few keys: it is not taken for a pad
   (no BTN_TOUCH / multitouch axes on a pad). The motion sensors (PlayStation, Switch) have no keys: ignored too.
 - Not supported: Nintendo's GameCube adapter (WUP-028, 057e:0337) and a Mayflash in its "Wii U" mode need a driver

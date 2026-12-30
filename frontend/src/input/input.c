@@ -76,6 +76,7 @@ struct dev {
 	bool configured;
 	enum input_mapping_source source;
 	enum input_pad_type type;     /* the kind of controller (input.h) */
+	bool guide;                   /* Home / Guide / PS held (native games) */
 	char driver[24];              /* the kernel driver ("xpad", "nintendo", ...) */
 	int seq;                      /* connection order */
 	int16_t key_map[KEY_CNT];     /* evdev key code -> target */
@@ -1981,7 +1982,9 @@ static void handle_key(struct input *in, struct dev *d, int code, int value)
 		return;
 	case T_GUIDE:
 		/* Home / Guide / PS: the in-game menu. Not more than that: held,
-		 * it switches many pads off, which must not cost a game. */
+		 * it switches many pads off, which must not cost a game. (A native
+		 * game has no menu of ours: input_guide_held().) */
+		d->guide = value != 0;
 		if (value == 1 && in->mode == INPUT_MODE_GAME)
 			push_hk(in, IN_HK_MENU);
 		return;
@@ -2791,6 +2794,14 @@ bool input_quit_combo_held(const struct input *in)
 	return false;
 }
 
+bool input_guide_held(const struct input *in)
+{
+	for (int i = 0; i < INPUT_MAX_DEVICES; i++)
+		if (in->devs[i] && in->devs[i]->guide)
+			return true;
+	return false;
+}
+
 /* The database name of a RetroPad id for a kind of pad (sdl_target() the
  * other way round); NULL for what SDL has no name for */
 static const char *sdl_name(enum input_pad_type type, int t)
@@ -3148,6 +3159,7 @@ static void reresolve(struct input *in, struct dev *d)
 	resolve_mapping(in, d, keybits, absbits);
 	pad_release_all(&d->own);
 	memset(d->down, 0, sizeof(d->down));   /* the key map changed */
+	d->guide = false;
 }
 
 int input_save_user_mapping(struct input *in, int slot, const char *mapping)

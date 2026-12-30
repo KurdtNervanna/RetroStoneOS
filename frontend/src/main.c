@@ -1943,7 +1943,9 @@ static bool launch_idle(void *user)
 		video_buttons(!M.power_ok || power_get_mode() == POWER_MODE_NORMAL, c);
 	/* Hang kill switch: the game quits on Select+Start at once; if it is
 	 * still there after HANG_KILL_MS of holding them, it is stuck. A pad
-	 * without Select (an N64 pad) holds Z+Start instead. */
+	 * without Select (an N64 pad) holds Z+Start instead. Home / Guide / PS
+	 * held counts for a native game only, which has no menu of ours: many
+	 * pads are switched off that way, which must not end the others. */
 	if (M.in) {
 		bool awake = !M.power_ok || power_get_mode() == POWER_MODE_NORMAL;
 
@@ -1951,7 +1953,7 @@ static bool launch_idle(void *user)
 			input_drain();
 		if (awake)
 			pads_activity(true);
-		if (awake && input_quit_combo_held(M.in)) {
+		if (awake && (input_quit_combo_held(M.in) || (M.native && input_guide_held(M.in)))) {
 			if (!M.combo_since) {
 				M.combo_since = t;
 			} else if (M.native && !M.term_sent_at && c > 0 && t - M.combo_since >= NATIVE_QUIT_MS) {

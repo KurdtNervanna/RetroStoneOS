@@ -308,6 +308,9 @@ int input_forget_user_mapping(struct input *in, int slot);
  * these switch many pads off.
  */
 bool input_quit_combo_held(const struct input *in);
+/* A Home / Guide / PS button is held. It quits a native game, which has no
+ * in-game menu of ours; never an emulator's. */
+bool input_guide_held(const struct input *in);
 
 /*
  * SDL GameControllerDB lines ("guid,name,mapping,platform:Linux,\n") for
