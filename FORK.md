@@ -5,7 +5,8 @@ The base is the same: the same kernel, the same menu, the same systems. The fork
 **RetroStone2**, and tries them out first. This page says what is different, what comes next, what the official project
 has taken over, and how to switch between the two.
 
-State of 2026-12-29: the newest fork release is **0.1.6.35**, based on the newest official one, **0.1.6**.
+State of 2026-12-30: the newest fork release is **0.1.6.35**, based on the official **0.1.6**. The official project has
+released 0.1.7 since; it comes to the fork with the next sync.
 
 **Which one should I use?** If you want the stable, official system, use the official image. If you want the extra
 features below (native N64 ports above all), use the fork. Both run on the same RetroStone2.
@@ -62,11 +63,12 @@ so the fork has less and less to carry.
 | RetroStone2 Pro storage (eMMC, M.2, starter card), game covers, multi-disc games, memory speed | [#12](https://github.com/PaddleStroke/RetroStoneOS/pull/12) | **merged** 2026-10-23 |
 | Bluetooth: controller battery and code message, keyboards and mice, headphones (first version) | [#19](https://github.com/PaddleStroke/RetroStoneOS/pull/19) | **merged** 2026-11-23, in 0.1.5 |
 | RetroStone2 Bluetooth: its own address, an exact clock, headphone pairing | [#22](https://github.com/PaddleStroke/RetroStoneOS/pull/22) | **merged** 2026-12-23, in 0.1.6 |
-| Native games and Ports: the launcher, `rsos-gamepad`, six N64 ports, one Ports list, N64 and GameCube pads, HDMI for ports, the game store | [#14](https://github.com/PaddleStroke/RetroStoneOS/pull/14) | open |
+| One package, as each part uses the one before it: **Ports** (the launcher, `rsos-gamepad`, six N64 ports, one Ports list, N64 and GameCube pads, HDMI for ports, the game store), **extended covers**, **Movies**, **Steam** | [#14](https://github.com/PaddleStroke/RetroStoneOS/pull/14) | open, on official 0.1.7 since 2026-12-30 |
+| The WiFi network from a list, addresses next to the switches | [#66](https://github.com/PaddleStroke/RetroStoneOS/pull/66) | open since 2026-12-30 |
 | Faster Nintendo 64, part 1: the graphics driver uses one buffer for many draws | [#61](https://github.com/PaddleStroke/RetroStoneOS/pull/61) | **merged** 2026-12-28, after 0.1.6 |
 | Faster Nintendo 64, part 2: the emulator arranged by what real games use, made anew for the official emulator version | [#64](https://github.com/PaddleStroke/RetroStoneOS/pull/64) | open |
-| CPU speed, extended covers, WiFi list | not submitted | fork only for now |
-| The rest of *Faster and lighter*, *Movies* | not submitted | first to prove themselves in the fork |
+| CPU speed | not submitted | fork only for now |
+| The rest of *Faster and lighter* | not submitted | stays in the fork |
 
 (#15 and #16 were folded into #14, and #20 into #19: one pull request per feature.)
 
