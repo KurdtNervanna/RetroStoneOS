@@ -5,9 +5,8 @@ The base is the same: the same kernel, the same menu, the same systems. The fork
 **RetroStone2**, and tries them out first. This page says what is different, what comes next, what the official project
 has taken over, and how to switch between the two.
 
-State of 2026-12-30: the newest fork release is **0.1.6.36**, based on the official **0.1.6**. The newest official release
-is **0.1.7**. It has things the fork is still missing ([below](#what-the-official-017-has-and-the-fork-does-not-yet));
-they come with the next sync.
+This page describes the fork's version **0.1.7.37**, which is based on the official **0.1.7** and has everything that release
+has. The newest version you can download is on the [Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases) page.
 
 **Every difference, down to packages, kernel options and patches: [docs/fork-differences.md](docs/fork-differences.md).**
 
@@ -16,9 +15,10 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 
 ## What the fork adds
 
-| Feature | Official 0.1.7 | This fork 0.1.6.36 |
+| Feature | Official 0.1.7 | This fork 0.1.7.37 |
 |---|---|---|
 | Emulated systems, menu, themes, save states, HDMI switching | yes | yes (same menu; several emulators newer or faster, see below) |
+| 63 built-in RetroStone games, the Amiga (experimental), the repairs of 0.1.7 | yes | yes (since 0.1.7.37) |
 | RetroStone2 Pro: eMMC, M.2 drive, starter card, memory speed ([docs/pro-storage.md](docs/pro-storage.md)) | yes (since 0.1.4) | yes (same code) |
 | Bluetooth controllers, keyboards in the menus, controller battery level | yes (since 0.1.5) | yes |
 | Bluetooth that finds devices on the RetroStone2, headphones ([docs/bluetooth-audio.md](docs/bluetooth-audio.md)) | yes (since 0.1.6) | yes |
@@ -40,18 +40,9 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 No game is ever included. Native ports are built on a PC from your own ROM, or made on the console from a ROM you
 already have, and they stay on your own SD card.
 
-## What the official 0.1.7 has and the fork does not yet
+## What the official project has and the fork does not
 
-- **25 more built-in RetroStone games** (63 instead of 38) and the **Amiga** (experimental).
-- **Master System**: the D-pad works with the emulators *Gearsystem* and *SMS Plus GX* on a console with an analog stick. In
-  the fork it does nothing there; the standard emulator, *PicoDrive*, is not affected.
-- **Controllers**: two USB pads are players 1 and 2, a Bluetooth pad that comes back stays the same player, pads can be
-  plugged in while the in-game menu is open.
-- **Safer saves and updates**: many repairs for a full card, a cut connection, a power cut, renamed and deleted games.
-- **Network and lists**: hidden WiFi networks, very long file names, more than 256 folders in a list.
-- **Ready images for other boards**: the fork offers one for the RetroStone2 only.
-
-The full list: [docs/fork-differences.md](docs/fork-differences.md#only-in-the-official-017).
+- **Ready images for other boards**: the fork offers one for the RetroStone2 and the RetroStone2 Pro only.
 
 ## Save states and the fork's emulators
 
@@ -59,7 +50,7 @@ Normal in-game saves work in every version. For save states ("quick saves"):
 
 - States made with 0.1.5.33 load in 0.1.6.34, apart from those of some arcade games.
 - Nintendo 64 states made with 0.1.6.34 or later do **not** load in 0.1.5.33 or in the official image.
-- 0.1.6.35 and 0.1.6.36 have the same emulator versions as 0.1.6.34.
+- 0.1.6.35, 0.1.6.36 and 0.1.7.37 have the same emulator versions as 0.1.6.34.
 
 ## What comes next
 
@@ -79,14 +70,19 @@ so the fork has less and less to carry.
 | RetroStone2 Pro storage (eMMC, M.2, starter card), game covers, multi-disc games, memory speed | [#12](https://github.com/PaddleStroke/RetroStoneOS/pull/12) | **merged** 2026-10-23 |
 | Bluetooth: controller battery and code message, keyboards and mice, headphones (first version) | [#19](https://github.com/PaddleStroke/RetroStoneOS/pull/19) | **merged** 2026-11-23, in 0.1.5 |
 | RetroStone2 Bluetooth: its own address, an exact clock, headphone pairing | [#22](https://github.com/PaddleStroke/RetroStoneOS/pull/22) | **merged** 2026-12-23, in 0.1.6 |
-| One package, as each part uses the one before it: **Ports** (the launcher, `rsos-gamepad`, six N64 ports, one Ports list, N64 and GameCube pads, HDMI for ports, the game store), **extended covers**, **Movies**, **Steam** | [#14](https://github.com/PaddleStroke/RetroStoneOS/pull/14) | open, on official 0.1.7 since 2026-12-30 |
+| **Ports**: native games in one list with Doom and Cave Story, HDMI, headphones, `rsos-gamepad` | [#67](https://github.com/PaddleStroke/RetroStoneOS/pull/67) | open since 2026-12-30 |
+| **Controllers**: Nintendo 64 and GameCube pads by their own buttons | [#68](https://github.com/PaddleStroke/RetroStoneOS/pull/68) | open since 2026-12-30 |
+| **Covers**: title screens, better matching, *Choose cover* | [#69](https://github.com/PaddleStroke/RetroStoneOS/pull/69) | open since 2026-12-30 |
+| **CPU speed**: 1008 or 1056 MHz | [#70](https://github.com/PaddleStroke/RetroStoneOS/pull/70) | open since 2026-12-30 |
+| **Game store** and six Nintendo 64 ports | [#73](https://github.com/PaddleStroke/RetroStoneOS/pull/73) | draft, waits for Ports and Controllers |
+| **Movies** | [#71](https://github.com/PaddleStroke/RetroStoneOS/pull/71) | draft, waits for Ports and Covers |
+| **Steam** | [#72](https://github.com/PaddleStroke/RetroStoneOS/pull/72) | draft, waits for Movies |
 | The WiFi network from a list, addresses next to the switches | [#66](https://github.com/PaddleStroke/RetroStoneOS/pull/66) | open since 2026-12-30 |
 | Faster Nintendo 64, part 1: the graphics driver uses one buffer for many draws | [#61](https://github.com/PaddleStroke/RetroStoneOS/pull/61) | **merged** 2026-12-28, in 0.1.7 |
 | Faster Nintendo 64, part 2: the emulator arranged by what real games use, made anew for the official emulator version | [#64](https://github.com/PaddleStroke/RetroStoneOS/pull/64) | open |
-| CPU speed | not submitted | fork only for now |
 | The rest of *Faster and lighter* | not submitted | stays in the fork |
 
-(#15 and #16 were folded into #14, and #20 into #19: one pull request per feature.)
+(One pull request per feature: #14, #15 and #16 are replaced by the ones above, and #20 by #19.)
 
 When something is merged upstream, it leaves this page's "fork only" list and comes to the fork with the next sync.
 
@@ -107,7 +103,7 @@ When something is merged upstream, it leaves this page's "fork only" list and co
 - Each feature lives on its own branch off `main`, so it can be sent upstream as a pull request.
 - `pro-storage` is the branch the fork's releases are built from: all the feature branches merged together.
 - The official `main` is merged into `pro-storage` after each official change, so the fork stays on the current
-  official base. Last merged: official 0.1.6.
+  official base. Last merged: official 0.1.7.
 - Most fork-only code is in new files (`ports/`, the store scripts, `docs/store-ports.md`) so it does not collide with
   official changes.
 

@@ -1,48 +1,39 @@
-# Official RetroStoneOS 0.1.7 and this fork 0.1.6.36: every difference
+# Official RetroStoneOS 0.1.7 and this fork 0.1.7.37: every difference
 
 [FORK.md](../FORK.md) is the short version. This page is the exact one: what is in one system and not in the other, down
 to packages, kernel options and patches.
 
 - **Official**: [0.1.7](https://github.com/PaddleStroke/RetroStoneOS/releases/tag/v0.1.7) of 2026-12-28, the newest
   official release on 2026-12-30.
-- **Fork**: [0.1.6.36](https://github.com/KurdtNervanna/RetroStoneOS/releases/tag/v0.1.6.36) of 2026-12-30, the newest fork
-  release.
-- **What was compared**: the source code of both release tags, with a look at the files offered for download. The
-  finished card images were not unpacked side by side.
+- **Fork**: 0.1.7.37, the official 0.1.7 with the fork's own work on top.
+- **What was compared**: the source code of both. The finished card images were not unpacked side by side.
 
-Both come from the same point, the official 0.1.6. From there the official project went on to 0.1.7, and the fork added
-its own work. So there are two lists: what the fork has on top, and **what 0.1.7 has and the fork is still missing**.
+So there is one list: what the fork has on top. What only the official project offers is
+[short](#only-in-the-official-project).
 
 - [In short](#in-short)
 - [The same in both](#the-same-in-both)
 - [Only in the fork](#only-in-the-fork)
-- [Only in the official 0.1.7](#only-in-the-official-017)
+- [Only in the official project](#only-in-the-official-project)
 - [In both, but different](#in-both-but-different)
 - [Switching between the two](#switching-between-the-two)
 - [How to repeat the comparison](#how-to-repeat-the-comparison)
 
 ## In short
 
-| | Official 0.1.7 | Fork 0.1.6.36 |
+| | Official 0.1.7 | Fork 0.1.7.37 |
 |---|---|---|
 | Boards with a ready image | RetroStone1, RetroStone2, Orange Pi and Raspberry Pi boards (9 images) | **RetroStone2 and RetroStone2 Pro only** |
-| Built-in RetroStone games | **63** | 38 |
-| Amiga | **yes** (experimental) | no |
+| Built-in RetroStone games | 63 | 63 |
+| Amiga | yes (experimental) | yes (experimental) |
 | Ports list, native N64 ports, game store | no | **yes** |
 | Movies | no | **yes** |
 | Steam (Remote Play) | no | **yes** |
 | CPU speed setting | no | **yes** |
 | Emulators for NES, SNES (2010), N64, GBA, Gearsystem, CPC, MSX, MAME | as in 0.1.6 | **newer versions**, most of them also built for more speed |
 | Graphics driver change for the N64 | yes | yes |
-| The repairs of 0.1.7 (saves, updates, controllers, WiFi, game lists) | **yes** | not yet, see [the list](#only-in-the-official-017) |
-| Card image, packed | 81,945,268 bytes | 89,745,116 bytes |
-| Update package | 99,916,800 bytes | 109,640,704 bytes |
+| The repairs of 0.1.7 (saves, updates, controllers, WiFi, game lists) | yes | yes |
 | Archive with the source code of all packages, at the release | yes | no (this repository's build downloads them) |
-
-**A fault to know about:** in 0.1.6.36 the **D-pad does nothing in Master System games** with the emulators *Gearsystem* and
-*SMS Plus GX* when the console has an analog stick (RetroStone2 Pro), or with a USB pad that has sticks
-([official issue 60](https://github.com/PaddleStroke/RetroStoneOS/issues/60)). It is repaired in the official 0.1.7. The standard
-emulator for these games, *PicoDrive*, is not affected: until the fork has the repair, stay with it.
 
 ## The same in both
 
@@ -62,7 +53,7 @@ save states, HDMI switching for emulated games, network shares.
 | Settings > **Game store** | installs ports made from your own ROM, from a [signed list](https://github.com/KurdtNervanna/RetroStoneOS-Store) | [store-ports.md](store-ports.md) |
 | Settings > Power > **CPU speed** | 1008 or 1056 MHz; a start that fails goes back by itself | [pro-storage.md](pro-storage.md) |
 | Settings > Network > **WiFi networks** | networks around to choose from, the address next to the switches | offered in [#66](https://github.com/PaddleStroke/RetroStoneOS/pull/66) |
-| **Covers** | title screens or box art, better matching, *Choose cover*, list of games without a picture | offered in [#14](https://github.com/PaddleStroke/RetroStoneOS/pull/14) |
+| **Covers** | title screens or box art, better matching, *Choose cover*, list of games without a picture | offered in [#69](https://github.com/PaddleStroke/RetroStoneOS/pull/69) |
 | **Controllers** | kinds of pads (N64, GameCube, others), Nintendo's N64, NES and Mega Drive pads for the Switch by their own layout, buttons can be skipped in the set-up | [input-design.md](input-design.md) |
 | **Move games between drives** | takes ports along with settings and saves | |
 
@@ -109,29 +100,16 @@ Measurements: [efficiency.md](efficiency.md#kernel).
 | `etc/alsa/conf.d/21-rsos-bluealsa.conf` | headphones stay at 48 kHz: some lost the connection when a game asked for another rate |
 | the menu | gives unused memory back before a game starts |
 
-## Only in the official 0.1.7
+## Only in the official project
 
-The fork gets these with the next sync. Grouped from the 83 official changes since 0.1.6 (the graphics driver change is one
-of them and already in the fork):
-
-| Area | What 0.1.7 has |
-|---|---|
-| **Games and systems** | 25 more built-in RetroStone games; Amiga (PUAE 2021, experimental); upright arcade games in FinalBurn Neo turned the right way up |
-| **Master System** | the D-pad works on consoles and pads with a stick ([above](#in-short)) |
-| **Controllers** | two USB pads are players 1 and 2; a Bluetooth pad that drops out comes back as the same player; pads plugged in while the in-game menu is open reach the game; the set-up knows double triggers and pads that look alike; a hotkey does not count as playing |
-| **Saves** | *Rename* and *Delete this game* keep saves apart in many rare cases; saves of games with very long names; *Back up saves* and *Export games* say "done" only when it is true; the newest save wins when a starter card becomes a full system |
-| **Drives** | *Move games* deletes nothing when the last write failed; four rare cases where a save could get lost or hidden |
-| **System update** | a message when an update did not start; repairs for a full or failing card, a package cut short, a check that was stopped; a menu that keeps crashing is never confirmed as good |
-| **First start** | repairs for the preparation of a new card (unreadable files, no space for the backup, power cut) |
-| **Network** | hidden WiFi networks; the upload page goes on after a new login; very long file names keep their end |
-| **Game lists** | more than 256 folders (and more than 4096); a small list opens while a big one is still being read |
-| **Other boards** | HDMI sound on RetroStone1 and Orange Pi H3 boards; the side buttons of the PiGRRL 2 |
+- Ready card images for RetroStone1, Orange Pi and Raspberry Pi boards.
+- The standard versions of the emulators in the table below.
 
 ## In both, but different
 
 ### Emulator versions
 
-| Emulator | Systems | Official 0.1.7 | Fork 0.1.6.36 | Built differently in the fork |
+| Emulator | Systems | Official 0.1.7 | Fork 0.1.7.37 | Built differently in the fork |
 |---|---|---|---|---|
 | fceumm | NES | `236ccdfc` | `fb919fb6` | yes |
 | snes9x2005 | SNES | same | same | yes |
@@ -149,15 +127,14 @@ What each one brings, with measurements and compatibility: [efficiency.md](effic
 
 ### Updates
 
-| | Official 0.1.7 | Fork 0.1.6.36 |
+| | Official 0.1.7 | Fork 0.1.7.37 |
 |---|---|---|
 | Asks for updates at | PaddleStroke/RetroStoneOS | KurdtNervanna/RetroStoneOS |
 | Accepts packages signed with | the official key | the fork's key |
 
 ### Settings > Network
 
-Both changed it since 0.1.6. The fork added the list of networks; the official project repaired hidden networks and the
-moment a new name or password is used. The fork does not have those repairs yet.
+The fork adds the list of networks and the address next to the switches. The rest is the official code.
 
 ## Switching between the two
 
@@ -172,12 +149,9 @@ moment a new name or password is used. The fork does not have those repairs yet.
 ```sh
 git remote add official https://github.com/PaddleStroke/RetroStoneOS.git
 git fetch official tag v0.1.7
-B=$(git merge-base v0.1.7 v0.1.6.36)               # the common starting point
-git diff --stat $B v0.1.6.36                       # what the fork changed
-git diff --stat $B v0.1.7                          # what the official project changed
-git log --no-merges --oneline $B..v0.1.7           # the official changes one by one
-git diff v0.1.7 v0.1.6.36 -- buildroot-external    # packages, kernel, patches, scripts
+git diff --stat v0.1.7 pro-storage                        # every file that differs
+git diff v0.1.7 pro-storage -- buildroot-external         # packages, kernel, patches, scripts
+git log --no-merges --oneline v0.1.7..pro-storage         # the fork's changes one by one
 ```
 
-In numbers: since the common point the fork changed 259 files (215 of them only there), the official project 156 (112
-only there), and 44 files were changed by both.
+In numbers: 264 files differ, most of them new files of the fork.
