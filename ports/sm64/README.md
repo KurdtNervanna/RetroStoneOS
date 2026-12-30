@@ -2,7 +2,7 @@
 
 This folder builds [sm64-port](https://github.com/sm64-port/sm64-port) (the PC port of the Super Mario 64
 decompilation) for RetroStoneOS, where it runs as a **native game**: ARM code with the Mali-400 GPU (GLES2), no N64
-emulator (docs/native-games.md).
+emulator ([docs/native-games.md](../../docs/native-games.md)).
 
 **Nothing from the game is in this repository, in the OS images or in the System updates.** The build takes the
 game's data from **your own ROM**, on your PC, and the result is yours alone: copy it to your own SD card, never
@@ -14,7 +14,7 @@ publish it (not in a release, an update, a fork or a download link).
   RetroStoneOS tree for the RetroStone2 with SDL2 (`retrostone2_release_defconfig`; `~/rsos/output` or
   `RSOS_OUTPUT=<dir>`).
 * Your Super Mario 64 ROM, **US** version, `.z64` byte order (SHA-1 `9bef1128717f958171a4afac3ed78ee2bb4e86ce`).
-* A RetroStoneOS with "Native games" on the console (it brings SDL2).
+* A RetroStoneOS with **Ports** on the console (it brings SDL2).
 
 ## Build
 
@@ -34,7 +34,7 @@ the RetroStoneOS cross compiler), and writes:
 ## Install
 
 Put the console's SD card in the PC and copy the `roms` folder onto the **RETROSTONE** partition (it merges with
-the `roms` folder already there), or use the menu's USB import. In the menu: **Native games > Super Mario 64**.
+the `roms` folder already there), or use the menu's USB import. In the menu: **Ports > Super Mario 64**.
 
 ## Controls
 

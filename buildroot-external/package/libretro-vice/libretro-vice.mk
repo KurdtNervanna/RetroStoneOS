@@ -21,15 +21,20 @@ LIBRETRO_VICE_LICENSE_FILES = COPYING vice/COPYING vice/README
 # Plain C/C++ (reSID), no asm.
 LIBRETRO_VICE_PLATFORM = $(call rsos-libretro-select,default=unix)
 
+# -O3, compact code and direct access to its own data: 6 % less work per
+# frame, same picture and sound (docs/efficiency.md)
+LIBRETRO_VICE_TUNE = -O3 $(RSOS_LIBRETRO_COMPACT) $(RSOS_LIBRETRO_LOCAL)
+
 LIBRETRO_VICE_MAKE_OPTS = \
 	platform=$(LIBRETRO_VICE_PLATFORM) \
 	EMUTYPE=x64 \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
+	CC="$(RSOS_LIBRETRO_CC)" \
+	CXX="$(RSOS_LIBRETRO_CXX)" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_VICE_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) \
+		$(call rsos-libretro-last,$(LIBRETRO_VICE_TUNE)) \
 		$(MAKE) -C $(@D) -f Makefile $(LIBRETRO_VICE_MAKE_OPTS)
 endef
 

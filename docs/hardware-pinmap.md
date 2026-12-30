@@ -153,7 +153,7 @@ the panel, and the unit hangs or corrupts the card. It cannot be used to mute th
 | PC6, PC7, PC8-PC11 | mmc2 CMD, CLK, D0-D3 | eMMC U23 KLMAG2GEND ("Pro" part) | `&mmc2` 4-bit, **disabled** (overlay) | High (wiring), Low (fitted) |
 | PC12-PC15 | eMMC D4-D7 | wired to U23 | not usable: the A20 has no SDC2 function on PC12-PC15 | High |
 | PC16 | eMMC RST_N | 10k pull-up R121 ("Pro") | `mmc-pwrseq-emmc`, **disabled** (overlay) | High |
-| SATA pins | M.2 NGFF M-key J1 ("Pro" part), 3.3 V powered | `&ahci` **disabled** (overlay) | High (wiring), Low (fitted) |
+| SATA pins | SATA | M.2 NGFF M-key J1 ("Pro" part), 3.3 V powered | `&ahci` **disabled** (overlay) | High (wiring), Low (fitted) |
 
 ## WiFi / Bluetooth (U$2, AP6210)
 

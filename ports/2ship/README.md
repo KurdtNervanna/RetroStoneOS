@@ -3,7 +3,7 @@
 [2Ship2Harkinian](https://github.com/HarbourMasters/2ship2harkinian) is the PC port of the Majora's Mask
 decompilation, built on HarbourMasters' [libultraship](https://github.com/Kenix3/libultraship), like Ocarina of
 Time ([../soh](../soh/README.md)). This folder adds the same OpenGL ES 2.0 mode to 2Ship's libultraship, fixes
-2Ship for 32-bit ARM and builds the game for the console as a native game (docs/native-games.md).
+2Ship for 32-bit ARM and builds the game for the console as a native game ([docs/native-games.md](../../docs/native-games.md)).
 
 **Nothing from the game is in this repository, the OS images or the updates.** The game's data comes from **your
 own ROM** on your PC and stays yours. Tested with the N64 US ROM (SHA-1 `d6133ace5afaa0882cf214cf88daba39e266c078`
@@ -36,11 +36,11 @@ compiler), then writes:
 ~/my-ports/roms/native/2ship/   2s2h.elf, mm.o2r, 2ship.o2r, gamecontrollerdb.txt, lib/, assets/
 ```
 
-Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Native games > Majora's
+Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Ports > Majora's
 Mask**. Settings and saves stay in `roms/native/2ship/` (`SHIP_HOME`). Hold **Select + Start** for a second to go
 back to the menu.
 
-The console needs a RetroStoneOS with Native games and `rsos-gamepad`. Opus and OpusFile are in the RetroStone2
+The console needs a RetroStoneOS with Ports and `rsos-gamepad`. Opus and OpusFile are in the RetroStone2
 configs too; `build-2ship.sh` also copies them into `2ship/lib/` for a RetroStoneOS that doesn't have them.
 
 ## Controls

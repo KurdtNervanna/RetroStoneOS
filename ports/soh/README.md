@@ -3,7 +3,7 @@
 [Ship of Harkinian](https://github.com/HarbourMasters/Shipwright) is the PC port of the Ocarina of Time
 decompilation, built on HarbourMasters' [libultraship](https://github.com/Kenix3/libultraship), like Star Fox 64
 ([../starship](../starship/README.md)). This folder adds the same OpenGL ES 2.0 mode to Ship of Harkinian 9.3.1's
-libultraship and builds the game for the console as a native game (docs/native-games.md).
+libultraship and builds the game for the console as a native game ([docs/native-games.md](../../docs/native-games.md)).
 
 **Nothing from the game is in this repository, the OS images or the updates.** The game's data comes from **your
 own ROM** on your PC and stays yours. Tested with the N64 NTSC 1.2 ROM; the other versions Ship of Harkinian 9.3.1
@@ -24,11 +24,11 @@ patched shaders), builds the game for the console (`USE_GLES2`, the RetroStoneOS
 ~/my-ports/roms/native/soh/   soh.elf, oot.o2r, soh.o2r, gamecontrollerdb.txt, lib/, assets/
 ```
 
-Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Native games > Ocarina of
+Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Ports > Ocarina of
 Time**. Settings and saves stay in `roms/native/soh/` (`SHIP_HOME`). Hold **Select + Start** for a second to go
 back to the menu.
 
-The console needs a RetroStoneOS with Native games and `rsos-gamepad`. Opus, OpusFile and SDL2_net are in the
+The console needs a RetroStoneOS with Ports and `rsos-gamepad`. Opus, OpusFile and SDL2_net are in the
 RetroStone2 configs too; `build-soh.sh` also copies them into `soh/lib/` for a RetroStoneOS that doesn't have them.
 
 ## Controls

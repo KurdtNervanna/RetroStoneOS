@@ -283,6 +283,13 @@ lib_mount() { # <name> <partition>
 		;;
 	esac || { rmdir "$MEDIA/$1" 2> /dev/null; return 1; }
 	msg "library $1: $2 ($_t) mounted on $MEDIA/$1"
+	# An SSD has no head to move: sorting its requests (mq-deadline, right for
+	# the cards) only costs CPU time (docs/efficiency.md, "Storage")
+	_q=/sys/block/${2##*/}; _q=${_q%%[0-9]*}/queue
+	case "$1$(cat "$_q/rotational" 2> /dev/null)" in
+	m20) echo none > "$_q/scheduler" 2> /dev/null ;;
+	esac
+	return 0
 }
 
 write_libs() {

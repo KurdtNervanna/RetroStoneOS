@@ -4,7 +4,10 @@
 #                    saved place, the buttons as the player gets them;
 #                 2. the menu: the section comes right after Ports, only with
 #                    the player installed, a film has no emulator options;
-#                 3. films from start to end in the real menu (headless),
+#                 3. the list looks like the other ones; posters and
+#                    descriptions from the menu (tests/films-menu.sh, a
+#                    stand-in for Wikipedia);
+#                 4. films from start to end in the real menu (headless),
 #                    tests/fake-rsos-video.sh in place of the player.
 #
 # Every run has a folder of its own under $(BUILDDIR)/video-check.
@@ -22,7 +25,7 @@ VIDEO_FE        = $(FRONTEND) --headless --root $(VIDEO_FE_DIR) --res $(abspath 
 $(VIDEO_TEST): $(BUILDDIR)/tests/test_video.o $(BUILDDIR)/video.o $(UI_OBJS)
 	$(CC) $(LDFLAGS) -o $@ $^ $(UI_LDLIBS)
 
-check-video: $(VIDEO_TEST) $(UIPREVIEW) $(FRONTEND) $(SPLASH)
+check-video: $(VIDEO_TEST) $(UIPREVIEW) $(FRONTEND) $(SPLASH) $(COVERS_BIN)
 	mkdir -p $(VIDEO_CHECK_DIR)/t $(VIDEO_CHECK_DIR)/data/rsos $(VIDEO_ROMS)/movies/Shows $(VIDEO_ROMS)/native $(VIDEO_ROMS)/nes
 	$(VIDEO_TEST) $(VIDEO_CHECK_DIR)/t
 	printf x > "$(VIDEO_ROMS)/movies/A Film.mkv"
@@ -36,6 +39,8 @@ check-video: $(VIDEO_TEST) $(UIPREVIEW) $(FRONTEND) $(SPLASH)
 	printf 'language = en\nlast_system = ports\n' > $(VIDEO_SETTINGS)
 	@echo "check-video: without the player there is no Movies section: NES comes after Ports"
 	$(VIDEO_PREVIEW) --keys "wait:800 expect:carousel right wait:600 a wait:600 expect:list:nes"
+	@echo "check-video: posters and descriptions for all, another film chosen by hand, removed again"
+	sh tests/films-menu.sh $(UIPREVIEW) $(COVERS_BIN) $(VIDEO_CHECK_DIR)/info
 	mkdir -p $(VIDEO_FE_DIR)/usr/bin $(VIDEO_FE_DIR)/data/roms/movies $(VIDEO_FE_DIR)/data/rsos $(VIDEO_FE_DIR)/run/rsos \
 		$(VIDEO_FE_DIR)/dev/input $(VIDEO_FE_DIR)/tmp $(VIDEO_FE_DIR)/usr/share/rsos/cores $(VIDEO_FE_DIR)/etc/rsos
 	cp $(BOARD_INI_RS2) $(VIDEO_FE_DIR)/etc/rsos/board.ini

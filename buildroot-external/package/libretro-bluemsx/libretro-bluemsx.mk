@@ -4,13 +4,13 @@
 #
 ################################################################################
 
-# libretro/blueMSX-libretro master, 2026-08-23. license.txt: the blueMSX code
+# libretro/blueMSX-libretro master, 2026-11-25. license.txt: the blueMSX code
 # itself is under a zlib-style licence ("any purpose, including commercial
 # applications"); some sound chips and the R800 disassembler come from openMSX
 # and fMSX-SDL (GPL-2.0+); TinyXML and minizip are zlib; the V9938 command
 # engine is "free for any MSX emulator, commercial or not". fMSX-derived code
 # is gone (fMSX itself is non-commercial and is not packaged).
-LIBRETRO_BLUEMSX_VERSION = e3086eb5d36d77fa11704cf53dc176686e70127d
+LIBRETRO_BLUEMSX_VERSION = 75de53a3c851e1e951f09add6b59314cdf06b46b
 LIBRETRO_BLUEMSX_SITE = $(call github,libretro,blueMSX-libretro,$(LIBRETRO_BLUEMSX_VERSION))
 LIBRETRO_BLUEMSX_LICENSE = Zlib (blueMSX, TinyXML, minizip), GPL-2.0+ (openMSX/fMSX-SDL sound chips), BSD-2-Clause (C-BIOS)
 LIBRETRO_BLUEMSX_LICENSE_FILES = license.txt
@@ -27,14 +27,19 @@ LIBRETRO_BLUEMSX_LICENSE_FILES = license.txt
 LIBRETRO_BLUEMSX_PLATFORM = \
 	$(call rsos-libretro-select,arm-a7=rpi2 aarch64-a72=rpi4_64 aarch64-a53=rpi3_64 default=unix)
 
+# -O3, compact code and direct access to its own data: 10 % less work per
+# frame, same picture and sound (docs/efficiency.md)
+LIBRETRO_BLUEMSX_TUNE = -O3 $(RSOS_LIBRETRO_COMPACT) $(RSOS_LIBRETRO_LOCAL)
+
 LIBRETRO_BLUEMSX_MAKE_OPTS = \
 	platform=$(LIBRETRO_BLUEMSX_PLATFORM) \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
+	CC="$(RSOS_LIBRETRO_CC)" \
+	CXX="$(RSOS_LIBRETRO_CXX)" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_BLUEMSX_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) \
+		$(call rsos-libretro-last,$(LIBRETRO_BLUEMSX_TUNE)) \
 		$(MAKE) -C $(@D) -f Makefile.libretro $(LIBRETRO_BLUEMSX_MAKE_OPTS)
 endef
 

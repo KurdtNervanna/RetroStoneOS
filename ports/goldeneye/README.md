@@ -5,7 +5,7 @@
 family as Super Mario 64's) and its PC builds are deliberately **32-bit**: GoldenEye's code keeps N64 pointers in
 32-bit fields, so Midas runs it on the ILP32 model. The RetroStone2's ARMv7 is that same 32-bit, little-endian
 model, so the game itself needs almost no change; the work is the renderer, which needs OpenGL 3.0. This folder
-adds an OpenGL ES 2.0 mode to it and builds the game for the console as a native game (docs/native-games.md).
+adds an OpenGL ES 2.0 mode to it and builds the game for the console as a native game ([docs/native-games.md](../../docs/native-games.md)).
 
 **Nothing from the game is in this repository, the OS images or the updates.** The game's data comes from **your
 own ROM** on your PC and stays yours. Project Midas takes the **GoldenEye 007 (US)** ROM, SHA-1
@@ -28,9 +28,9 @@ are enough), builds the game for the console (`GE_GLES2`, the RetroStoneOS cross
                                     midas_ini_help.txt, Data/ (your ROM, shaders_base.txt)
 ```
 
-Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Native games > GoldenEye
+Copy the `roms` folder onto the SD card's **RETROSTONE** partition; in the menu: **Ports > GoldenEye
 007**. Settings (`midas.ini`) and saves (`Data/Saves/`) stay in `roms/native/goldeneye/`. Hold **Select + Start**
-for a second to go back to the menu. The console needs a RetroStoneOS with Native games and `rsos-gamepad`.
+for a second to go back to the menu. The console needs a RetroStoneOS with Ports and `rsos-gamepad`.
 
 On the first start the launcher writes a `midas.ini` for the console: 30 fps (Midas runs one game tick per
 frame, so this is also the game's pace), bilinear filtering and the frame counter in the top-left corner

@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# libretro/parallel-n64 master, 2026-09-19
-LIBRETRO_PARALLEL_N64_VERSION = 6e4c44c51885c8dc16e46d68464c517e6fca6712
+# libretro/parallel-n64 master, 2026-12-23
+LIBRETRO_PARALLEL_N64_VERSION = 2eb53a5affc256032c28a92be91c0817b7f8c43f
 LIBRETRO_PARALLEL_N64_SITE = $(call github,libretro,parallel-n64,$(LIBRETRO_PARALLEL_N64_VERSION))
 LIBRETRO_PARALLEL_N64_LICENSE = GPL-2.0 (mupen64plus core), GPL-2.0+ (video plugins)
 LIBRETRO_PARALLEL_N64_LICENSE_FILES = mupen64plus-core/LICENSES
@@ -24,10 +24,18 @@ LIBRETRO_PARALLEL_N64_DEPENDENCIES = libgles $(if $(BR2_x86_64),host-nasm)
 #   options RetroPie/RetrOrangePi use (ARM_ASM, ARM_FIX, NO_ASM for the x86
 #   asm, NOSSE). -mcpu/-mfpu come from the Buildroot toolchain wrapper.
 # - -Ofast (Makefile default for unix).
-# 0001-libretro-count-per-op-and-frameskip-core-options.patch (applied by
-# Buildroot): the parallel-n64-CountPerOp and parallel-n64-frameskip core
-# options (docs/cores.md, "N64 performance"), and the "auto" GFX plugin
-# value no longer swallowing the gln64 choice at startup.
+# Patches (applied by Buildroot; docs/cores.md, "What we ship"):
+# - 0001-libretro-count-per-op-and-frameskip-core-options.patch: the
+#   parallel-n64-CountPerOp and parallel-n64-frameskip core options
+#   (docs/cores.md, "N64 performance").
+# - 0002-libretro-no-frame-without-a-new-one.patch: no picture copied and
+#   drawn again when the game finished none.
+# - 0003-rice-clear-the-wrap-fields-of-sprite-textures.patch: background
+#   and sprite pictures are found in the texture cache again (without it a
+#   new 2 MB texture per draw in Resident Evil 2).
+# - 0004-glide64-keep-the-shade-of-far-triangles-on-16-bit-GPUs.patch: with
+#   glide64 the Mali-400 drew far backgrounds black (Super Mario 64's file
+#   selection, the sky of San Francisco Rush 2049).
 # -z noexecstack: keep GNU_STACK non-executable whatever the dynarec asm
 # says (glibc >= 2.41 refuses to dlopen() libraries that need an executable
 # stack).
@@ -71,11 +79,33 @@ LIBRETRO_PARALLEL_N64_ARCH_OPTS = \
 	NASM=$(HOST_DIR)/bin/nasm
 endif
 
+# Cortex-A7 (RetroStone2, where it was measured; also RetroStone1, the H3
+# boards and the Pi 2): the whole emulator compiled as one program, compact
+# code outside the CPU core (n64-cc.sh) and arranged by what real games use
+# most (docs/efficiency.md, "Nintendo 64: more speed"). profile.tar.gz holds the
+# records: counters per function, written by a recording build while Mario
+# Kart 64, Star Fox 64, Super Mario 64 and GoldenEye 007 ran for 15 seconds
+# each; no part of any game. They fit this version of the emulator only: a
+# function that has changed since is compiled as without a record, so make new
+# ones for a new version. To go back to the plain build, remove this block.
+ifeq ($(BR2_arm)$(BR2_cortex_a7),yy)
+LIBRETRO_PARALLEL_N64_MAKE_ENV += \
+	RSOS_CC_LAST="$(RSOS_LIBRETRO_LOCAL) -flto=$(PARALLEL_JOBS) -fno-fat-lto-objects -fprofile-use -fprofile-partial-training -Wno-missing-profile -Wno-error=coverage-mismatch" \
+	RSOS_CC_REST="$(RSOS_LIBRETRO_COMPACT)" \
+	RSOS_CXX_LAST="-fvisibility-inlines-hidden"
+LIBRETRO_PARALLEL_N64_CC_LAST = $(LIBRETRO_PARALLEL_N64_PKGDIR)/n64-cc.sh
+
+define LIBRETRO_PARALLEL_N64_EXTRACT_PROFILE
+	$(TAR) xzf $(LIBRETRO_PARALLEL_N64_PKGDIR)/profile.tar.gz -C $(@D)
+endef
+LIBRETRO_PARALLEL_N64_POST_PATCH_HOOKS += LIBRETRO_PARALLEL_N64_EXTRACT_PROFILE
+endif
+
 LIBRETRO_PARALLEL_N64_MAKE_OPTS = \
 	platform=unix \
 	$(LIBRETRO_PARALLEL_N64_ARCH_OPTS) \
-	CC="$(TARGET_CC)" \
-	CXX="$(TARGET_CXX)" \
+	CC="$(strip $(LIBRETRO_PARALLEL_N64_CC_LAST) $(TARGET_CC))" \
+	CXX="$(strip $(LIBRETRO_PARALLEL_N64_CC_LAST) $(TARGET_CXX))" \
 	AR="$(TARGET_AR)"
 
 define LIBRETRO_PARALLEL_N64_BUILD_CMDS

@@ -403,11 +403,13 @@ once on the device that the static BusyBox resolves `pool.ntp.org` (glibc loads 
 under qemu-arm with the target's libraries: `busybox ntpd -n -w -d -p pool.ntp.org` resolved and got replies). The frontend
 applies the `timezone` setting at start with `power_set_timezone()`; children inherit `TZ`.
 
-Data safety (requirements §6), done in rcS (two `echo`s into `/proc/sys/vm`, no fork) since the system review:
+Data safety (requirements §6), done in rcS (`echo`s into `/proc/sys/vm`, no fork) since the system review:
 `vm.dirty_expire_centisecs=200` (dirty pages reach the card after 2 s instead of 30 s) and
 `vm.dirty_writeback_centisecs=100` (the flusher looks every second instead of every 5 s). The flusher only runs
 while something is dirty, so an idle system gets no extra wake-ups; the cost is more, smaller writes to the card
-around saves. And `data-partition` checks the exFAT VolumeDirty flag at every boot: Linux sets it at the first write
+around saves. At most 64 MB wait to be written (`vm.dirty_bytes`; write-back starts at 16 MB,
+`vm.dirty_background_bytes`), so a save does not queue behind a big copy (docs/efficiency.md, "Storage").
+And `data-partition` checks the exFAT VolumeDirty flag at every boot: Linux sets it at the first write
 and clears it only at unmount, so it is set after any power cut, forced power-off (4-6 s press), freeze or V_OFF
 cut-off. Then `fsck.exfat -p` runs before the mount (the "Checking the SD card" splash; result in
 `/run/rsos/data-fsck`, "`-p <status>`"). Measured on a 32 GiB volume with 6,040 files: 156 read requests, 1.5 MiB

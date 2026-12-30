@@ -412,6 +412,10 @@ Kernel time 0 -> logo was 1.13 s; power-on -> logo about 2 s.
   fragment. The uncompressed image went from 14.45 MB to 13.16 MB. `HZ=1000` so that the boot path's sleeps and
   polls (rootwait polls every 5 ms: 10-20 ms at `HZ=100`) have 1 ms
   granularity.
+- **Faster kernel** (`linux.fragment`, "Speed" section, after 0.1.5.33): no driver for an outer cache the A20 does not
+  have, `NR_CPUS=2`, jump labels, and the whole kernel in the compact Thumb-2 form (`CONFIG_THUMB2_KERNEL`). The code
+  shrinks from 7 to 5 MB; system calls and card reads take up to 27 % less work in the simulator. Not run on a console
+  yet; measurements and how to undo it: [efficiency.md](efficiency.md#kernel).
 - **Asynchronous probes**: `driver_async_probe=dw-apb-uart,musb-sunxi,sun4i-ts`
   on the kernel command line (the UARTs took 55 ms in the probe cascade that
   leads to the SD card). EHCI/OHCI and sunxi-mmc probe asynchronously already.
@@ -660,7 +664,10 @@ start, and no `boot.scr` at all (the bootcmd's power-off) (40 checks);
 `board/sbc-uboot/tests/boot-ab-qemu-test.sh` does the same for the Orange Pi
 script (24 checks). `board/common/tests/boot-ok-test.sh` tests `rsos-boot-ok`
 with the host `fw_setenv` on an environment image (20 checks, including the
-lock shared with the updater).
+lock shared with the updater). `board/retrostone2/tests/boot-qemu-test.sh`
+starts the finished image, with its real kernel, on QEMU's Allwinner R40 board
+(6 checks, about 90 s): two cores, SD card, system, first start. It shows
+nothing of the screen, sound, WiFi, buttons or the boot loader.
 
 **Updater contract** (implemented by `rsos-update`, docs/updates.md): write
 the new root filesystem to the inactive slot's partition (its first 64 KiB

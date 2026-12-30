@@ -49,3 +49,28 @@ RSOS_LIBRETRO_KEYS = $(RSOS_LIBRETRO_ARCH)-$(strip $(RSOS_LIBRETRO_CPU)) $(RSOS_
 # lists, see libretro-parallel-n64.mk).
 rsos-libretro-select = \
 	$(firstword $(foreach k,$(RSOS_LIBRETRO_KEYS),$(patsubst $(k)=%,%,$(filter $(k)=%,$(1)))))
+
+################################################################################
+# Compiler options measured per emulator (docs/efficiency.md, "Compiler
+# settings"). A package that gains from them uses
+#   $(TARGET_MAKE_ENV) $(TARGET_CONFIGURE_OPTS) $(call rsos-libretro-last,<options>)
+#   CC="$(RSOS_LIBRETRO_CC)" CXX="$(RSOS_LIBRETRO_CXX)"
+# and rsos-cc-last.sh then puts <options> after the ones of the emulator's
+# own Makefile, so that they win. Nothing else changes: the CPU, NEON and
+# hardening options are the ones of the toolchain wrapper.
+#
+# RSOS_LIBRETRO_LOCAL: only the retro_* functions of the version script are
+# called from outside, so everything else is called directly instead of
+# through the global offset table (on 32-bit ARM: 2-3 instructions and a
+# memory read less for each access to a global variable) and can be inlined.
+#
+# RSOS_LIBRETRO_COMPACT: the compact (Thumb-2) form of the instructions, 32-bit
+# ARM only. The program is about a quarter smaller, so more of it stays in the
+# A7's 32 KB instruction cache. Only for emulators written in plain C/C++ (no
+# ARM assembly, no recompiler).
+################################################################################
+RSOS_LIBRETRO_CC = $(BR2_EXTERNAL_RETROSTONE_PATH)/package/rsos-cc-last.sh $(TARGET_CC)
+RSOS_LIBRETRO_CXX = $(BR2_EXTERNAL_RETROSTONE_PATH)/package/rsos-cc-last.sh $(TARGET_CXX)
+RSOS_LIBRETRO_LOCAL = -fvisibility=hidden -fno-semantic-interposition
+RSOS_LIBRETRO_COMPACT = $(if $(BR2_arm),-mthumb)
+rsos-libretro-last = RSOS_CC_LAST="$(strip $(1))" RSOS_CXX_LAST="-fvisibility-inlines-hidden"

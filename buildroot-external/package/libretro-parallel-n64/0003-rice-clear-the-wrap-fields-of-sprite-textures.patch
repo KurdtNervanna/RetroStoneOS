@@ -1,0 +1,29 @@
+From: RetroStoneOS <noreply@retrostoneos>
+Subject: [PATCH] rice: clear the wrap fields of a sprite's or background's texture
+
+The S2DEX backgrounds and sprites and Sprite2D fill in a TxtrInfo on the
+stack but not its mask, mirror and clamp fields. TxtrInfo_Equal compares
+them, so the texture cache did not find the entry made for the same image
+one frame earlier: every draw converted the image again and made a new
+texture, 1 MB in RAM and 1 MB for the GPU for Resident Evil 2's 436x384
+backgrounds, each kept for 150 display lists. Only ExpandTexture reads
+the fields otherwise, which these textures do not go through.
+
+Signed-off-by: RetroStoneOS
+---
+diff -ruN a/mupen64plus-video-rice/src/RenderExt.c b/mupen64plus-video-rice/src/RenderExt.c
+--- a/mupen64plus-video-rice/src/RenderExt.c
++++ b/mupen64plus-video-rice/src/RenderExt.c
+@@ -68,6 +68,12 @@
+     gti->WidthToLoad = gti->WidthToCreate;
+     gti->pPhysicalAddress = (uint8_t*)gfx_info.RDRAM + gti->Address;
+     gti->tileNo = -1;
++    /* no tile: nothing wraps. Left unset, these were what the stack held,
++     * and the cache (TxtrInfo_Equal) made a new texture of the same
++     * background or sprite every time it was drawn. */
++    gti->maskS = gti->maskT = 0;
++    gti->mirrorS = gti->mirrorT = false;
++    gti->clampS = gti->clampT = false;
+     return TextureManager_GetTexture(gti, false, true, false);
+ }
+ 

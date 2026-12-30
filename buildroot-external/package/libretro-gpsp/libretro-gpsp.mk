@@ -4,8 +4,8 @@
 #
 ################################################################################
 
-# libretro/gpsp master, 2026-09-19
-LIBRETRO_GPSP_VERSION = 5819380c2ffb0900219d700a382ee68c464ebb99
+# libretro/gpsp master, 2026-12-14
+LIBRETRO_GPSP_VERSION = 6d362f608b1ea758062c8a0720f921946229ecf6
 LIBRETRO_GPSP_SITE = $(call github,libretro,gpsp,$(LIBRETRO_GPSP_VERSION))
 LIBRETRO_GPSP_LICENSE = GPL-2.0+
 LIBRETRO_GPSP_LICENSE_FILES = COPYING
