@@ -267,8 +267,9 @@ check-transfer: $(TR_BUILD)/test_transfer
 	$(TR_BUILD)/test_transfer
 	@# USB import and network upload know every system of the carousel
 	@# (sysmap.c lacked the second batch of cores until 0.1.4); "ports" only
-	@# lists the games of doom, cavestory and native, which have their own folders
-	@sed -n 's/^\t{ "\([a-z0-9]*\)", NC_("system".*/\1/p' src/ui/systems.c | grep -vxE 'retrostone|ports' | sort > $(TR_BUILD)/sys-ui.txt
+	@# lists the games of doom, cavestory and native, which have their own folders;
+	@# "steam" has no files
+	@sed -n 's/^\t{ "\([a-z0-9]*\)", NC_("system".*/\1/p' src/ui/systems.c | grep -vxE 'retrostone|ports|steam' | sort > $(TR_BUILD)/sys-ui.txt
 	@sed -n 's/^\t{ "\([a-z0-9]*\)", "[^"]*", {.*/\1/p' src/transfer/sysmap.c | sort > $(TR_BUILD)/sys-tr.txt
 	@diff $(TR_BUILD)/sys-ui.txt $(TR_BUILD)/sys-tr.txt || \
 		{ echo "check-transfer: src/ui/systems.c (<) and src/transfer/sysmap.c (>) list different systems"; exit 1; }
@@ -333,11 +334,87 @@ check-ui: $(UIPREVIEW)
 	@echo "check-ui: the on-screen keyboard lives through timer ticks (review F-C1: it ran the dialog's"
 	@echo "          countdown code on its own, smaller struct; check-asan catches the overflow)"
 	$(UIPREVIEW) --root $(UI_CHECK_DIR) --quiet \
-		--keys "start down down a expect:menu:Network|WiFi down a wait:1500 expect:menu:WiFi_networks| \
+		--keys "start down down a expect:menu:Network|WiFi down a wait:1500 jobs expect:menu:WiFi_networks| \
 			down expect:menu:WiFi_networks|Other_network a wait:1500 expect:osk:WiFi_network_name| \
 			a wait:1500 expect:osk:WiFi_network_name|q x wait:300 expect:osk:WiFi_network_name|q_ \
 			select wait:300 expect:menu:WiFi_networks|Other_network b wait:300 expect:menu:Network|WiFi_network \
-			down a wait:1500 expect:osk:WiFi_password| select wait:300 expect:menu:Network|WiFi_password"
+			down a wait:1500 expect:osk:WiFi_password| \
+			select wait:300 expect:menu:Network|WiFi_password"
+	@echo "check-ui: a new WiFi name while WiFi is on: WiFi restarts (wpa_supplicant reads its file only when"
+	@echo "          it starts), the password stays, hidden networks are looked for; no name: no network;"
+	@echo "          a name over 32 bytes is refused (wpa_supplicant would refuse the whole file)"
+	mkdir -p $(UI_CHECK_DIR)/net/data/rsos $(UI_CHECK_DIR)/net/data/roms
+	@# a helper that notes what it is asked, but for the search the list starts (it finds nothing)
+	printf '#!/bin/sh\n[ "$$2" = scan ] && exit 0\necho "$$*" >> "$$0.log"\n' > $(UI_CHECK_DIR)/net/rename
+	cp $(UI_CHECK_DIR)/net/rename $(UI_CHECK_DIR)/net/forget
+	chmod +x $(UI_CHECK_DIR)/net/rename $(UI_CHECK_DIR)/net/forget
+	printf 'wifi=1\n' > $(UI_CHECK_DIR)/net/data/rsos/settings.ini
+	printf 'network={\n\tssid="Old Net"\n\tpsk="pass w$$x"y"\n}\n' > $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	$(UIPREVIEW) --root $(UI_CHECK_DIR)/net --quiet --net-helper $(UI_CHECK_DIR)/net/rename \
+		--keys "start down down a down a jobs down a wait:300 expect:osk:WiFi_network_name|Old_Net \
+			type:123456789012345678901234567890123 start wait:300 expect:dialog:A_WiFi_network_name a wait:300 \
+			a wait:300 expect:osk:WiFi_network_name|Old_Net type:New_Net start sleep:800 \
+			expect:menu:WiFi_networks|Other_network b wait:300 expect:menu:Network|WiFi_network"
+	grep -q 'ssid="New Net"$$' $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	grep -qF 'psk="pass w$$x"y"' $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	grep -q 'scan_ssid=1$$' $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	test "$$(tr '\n' ' ' < $(UI_CHECK_DIR)/net/rename.log)" = "-n wifi off wifi on "
+	$(UIPREVIEW) --root $(UI_CHECK_DIR)/net --quiet --net-helper $(UI_CHECK_DIR)/net/forget \
+		--keys "start down down a down a jobs down a wait:300 b b b b b b b expect:osk:WiFi_network_name| start \
+			sleep:800 expect:menu:WiFi_networks|Other_network"
+	test ! -e $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	test "$$(tr '\n' ' ' < $(UI_CHECK_DIR)/net/forget.log)" = "-n wifi off wifi on "
+	@echo "          the password typed while WiFi still restarts for the new name restarts it once more;"
+	@echo "          the same name again changes nothing (a file made by hand stays)"
+	printf '#!/bin/sh\n[ "$$2" = scan ] && exit 0\necho "$$*" >> "$$0.log"\ncase "$$*" in\n"wifi off") echo wifi=0 > "$$SET" ;;\n"wifi on") sleep 3; echo wifi=1 > "$$SET" ;;\nesac\n' \
+		> $(UI_CHECK_DIR)/net/setup
+	cp $(UI_CHECK_DIR)/net/rename $(UI_CHECK_DIR)/net/same
+	chmod +x $(UI_CHECK_DIR)/net/setup
+	SET=$(UI_CHECK_DIR)/net/data/rsos/settings.ini $(UIPREVIEW) --root $(UI_CHECK_DIR)/net --quiet \
+		--net-helper $(UI_CHECK_DIR)/net/setup \
+		--keys "start down down a down a jobs down a wait:300 type:New_Net start sleep:500 wait:1500 \
+			b wait:300 down a wait:300 \
+			expect:osk:WiFi_password type:pass_word start sleep:800"
+	test "$$(grep -cx -- '-n wifi off' $(UI_CHECK_DIR)/net/setup.log)" = 2
+	@echo "          the WiFi switch waits for that second restart too (it would switch WiFi on again)"
+	printf '#!/bin/sh\n[ "$$2" = scan ] && exit 0\necho "$$*" >> "$$0.log"\n[ "$$*" = "wifi on" ] || exit 0\n[ -e "$$0.2" ] && sleep 5\n: > "$$0.2"\nsleep 1\n' \
+		> $(UI_CHECK_DIR)/net/switch
+	chmod +x $(UI_CHECK_DIR)/net/switch
+	$(UIPREVIEW) --root $(UI_CHECK_DIR)/net --quiet --net-helper $(UI_CHECK_DIR)/net/switch \
+		--keys "start down down a down a jobs down a wait:300 type:Net_3 start sleep:300 \
+			b wait:300 down a wait:300 type:pass_word start \
+			sleep:2000 up up expect:menu:Network|WiFi a sleep:300"
+	test "$$(grep -cx -- '-n wifi off' $(UI_CHECK_DIR)/net/switch.log)" = 2
+	! grep -qx 'wifi off' $(UI_CHECK_DIR)/net/switch.log
+	printf 'network={\n\tssid="Home"\n\tpsk="home pass"\n}\nnetwork={\n\tssid="Work"\n\tpsk="work pass"\n}\n' \
+		> $(UI_CHECK_DIR)/net/two.conf
+	cp $(UI_CHECK_DIR)/net/two.conf $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	$(UIPREVIEW) --root $(UI_CHECK_DIR)/net --quiet --net-helper $(UI_CHECK_DIR)/net/same \
+		--keys "start down down a down a jobs down a wait:300 expect:osk:WiFi_network_name|Home start sleep:800 \
+			expect:menu:WiFi_networks|Other_network"
+	cmp $(UI_CHECK_DIR)/net/two.conf $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	test ! -e $(UI_CHECK_DIR)/net/same.log
+	@echo "check-ui: WiFi networks (tests/fake-rsos-net.sh): one with a password, then with WiFi off an open"
+	@echo "          one with quotes in its name; a name with a line break is not offered"
+	cp tests/fake-rsos-net.sh $(UI_CHECK_DIR)/net/join
+	cp tests/fake-rsos-net.sh $(UI_CHECK_DIR)/net/open
+	chmod +x $(UI_CHECK_DIR)/net/join $(UI_CHECK_DIR)/net/open
+	RSOS_WIFI_SCAN=$(UI_CHECK_DIR)/net/scan.txt $(UIPREVIEW) --root $(UI_CHECK_DIR)/net --quiet \
+		--net-helper $(UI_CHECK_DIR)/net/join \
+		--keys "start down down a down a jobs expect:menu:WiFi_networks|Search_again down expect:|Home_Net a wait:300 \
+			expect:osk:Password_for_Home_Net| type:short start wait:300 expect:dialog:A_WiFi_password a wait:300 \
+			a wait:300 type:pass_word start sleep:800 expect:menu:WiFi_networks|Home_Net \
+			down expect:|Cafe down expect:|Other_network"
+	grep -q 'ssid="Home Net"$$' $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	grep -q 'psk="pass word"$$' $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	test "$$(tr '\n' ' ' < $(UI_CHECK_DIR)/net/join.log)" = "-n wifi off wifi on "
+	printf 'wifi=0\n' > $(UI_CHECK_DIR)/net/data/rsos/settings.ini
+	RSOS_WIFI_SCAN=$(UI_CHECK_DIR)/net/scan.txt $(UIPREVIEW) --root $(UI_CHECK_DIR)/net --quiet \
+		--net-helper $(UI_CHECK_DIR)/net/open \
+		--keys "start down down a down a jobs down down expect:|Cafe a sleep:800 expect:menu:WiFi_networks|Cafe"
+	grep -qF 'ssid="Cafe "Zoe""' $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	grep -q 'key_mgmt=NONE$$' $(UI_CHECK_DIR)/net/data/rsos/wpa_supplicant.conf
+	test "$$(cat $(UI_CHECK_DIR)/net/open.log)" = "wifi on"
 	@echo "check-ui: Bluetooth devices (tests/fake-rsos-bt.sh): only while Bluetooth is on; pair a found"
 	@echo "          pad, disconnect and forget a paired one, a failed pairing; the scan stops on close"
 	rm -rf $(UI_CHECK_DIR)/bt && printf 'bt=0\n' > $(UI_CHECK_DIR)/data/rsos/settings.ini
@@ -346,11 +423,11 @@ check-ui: $(UIPREVIEW)
 	printf 'bt=1\n' > $(UI_CHECK_DIR)/data/rsos/settings.ini
 	FAKE_BT_DIR=$(UI_CHECK_DIR)/bt $(UIPREVIEW) --root $(UI_CHECK_DIR) --quiet --bt-helper $(CURDIR)/tests/fake-rsos-bt.sh \
 		--keys "start down down a down down down down down expect:menu:Network|Bluetooth_devices \
-			a sleep:500 wait:1600 sleep:300 expect:menu:Bluetooth_devices|8BitDo_SN30_Pro \
-			down expect:|Stadia5RHM-1a2b a sleep:1500 expect:toast=Stadia5RHM-1a2b_connected \
-			a wait:300 expect:dialog:Stadia5RHM-1a2b|DISCONNECT a sleep:500 \
-			up a wait:300 expect:dialog:8BitDo_SN30_Pro|CONNECT right down expect:dialog:8BitDo_SN30_Pro|FORGET a sleep:500 \
-			expect:toast=8BitDo_SN30_Pro_forgotten b sleep:500 expect:menu:Network"
+			a jobs wait:1600 jobs expect:menu:Bluetooth_devices|8BitDo_SN30_Pro \
+			down expect:|Stadia5RHM-1a2b a jobs expect:toast=Stadia5RHM-1a2b_connected \
+			a wait:300 expect:dialog:Stadia5RHM-1a2b|DISCONNECT a jobs \
+			up a wait:300 expect:dialog:8BitDo_SN30_Pro|CONNECT right down expect:dialog:8BitDo_SN30_Pro|FORGET a jobs \
+			expect:toast=8BitDo_SN30_Pro_forgotten b jobs expect:menu:Network"
 	grep -qx 'pair F0:13:C3:00:00:02' $(UI_CHECK_DIR)/bt/calls.log
 	grep -qx 'disconnect F0:13:C3:00:00:02' $(UI_CHECK_DIR)/bt/calls.log
 	grep -qx 'forget E4:17:D8:00:00:01' $(UI_CHECK_DIR)/bt/calls.log
@@ -358,39 +435,41 @@ check-ui: $(UIPREVIEW)
 	@echo "          ... also when the screen closes before \"scan on\" is done: off once more after it"
 	FAKE_BT_DIR=$(UI_CHECK_DIR)/bt-late FAKE_BT_SCAN_S=1 $(UIPREVIEW) --root $(UI_CHECK_DIR) --quiet \
 		--bt-helper $(CURDIR)/tests/fake-rsos-bt.sh \
-		--keys "start down down a down down down down down a wait:300 b sleep:1500 sleep:300 expect:menu:Network"
+		--keys "start down down a down down down down down a wait:300 b jobs expect:menu:Network"
 	test "$$(grep '^scan' $(UI_CHECK_DIR)/bt-late/calls.log | tail -n 3 | sort | tr '\n' ' ')" = "scan off scan off scan on "
 	test "$$(tail -n 1 $(UI_CHECK_DIR)/bt-late/calls.log)" = "scan off"
 	rm -rf $(UI_CHECK_DIR)/bt
 	FAKE_BT_DIR=$(UI_CHECK_DIR)/bt FAKE_BT_FAIL=pair $(UIPREVIEW) --root $(UI_CHECK_DIR) --quiet \
 		--bt-helper $(CURDIR)/tests/fake-rsos-bt.sh \
-		--keys "start down down a down down down down down a sleep:500 wait:1600 sleep:300 down down \
-			expect:|Wireless_Controller a sleep:1500 expect:dialog:Could_not_pair a wait:300 \
-			expect:menu:Bluetooth_devices|Wireless_Controller b sleep:500"
+		--keys "start down down a down down down down down a jobs wait:1600 jobs down down \
+			expect:|Wireless_Controller a jobs expect:dialog:Could_not_pair a wait:300 \
+			expect:menu:Bluetooth_devices|Wireless_Controller b jobs"
 	rm -rf $(UI_CHECK_DIR)/bt
 	FAKE_BT_DIR=$(UI_CHECK_DIR)/bt FAKE_BT_FAIL=pin $(UIPREVIEW) --root $(UI_CHECK_DIR) --quiet \
 		--bt-helper $(CURDIR)/tests/fake-rsos-bt.sh \
-		--keys "start down down a down down down down down a sleep:500 wait:1600 sleep:300 down down \
-			expect:|Wireless_Controller a sleep:1500 expect:dialog:This_controller_could_not_pair_without_a_PIN"
+		--keys "start down down a down down down down down a jobs wait:1600 jobs down down \
+			expect:|Wireless_Controller a jobs expect:dialog:This_controller_could_not_pair_without_a_PIN"
 	@echo "          headphones (fourth field audio): a failed pairing says headphones, a good one connects"
 	rm -rf $(UI_CHECK_DIR)/bt
 	FAKE_BT_DIR=$(UI_CHECK_DIR)/bt FAKE_BT_FAIL=pair $(UIPREVIEW) --root $(UI_CHECK_DIR) --quiet \
 		--bt-helper $(CURDIR)/tests/fake-rsos-bt.sh \
-		--keys "start down down a down down down down down a sleep:500 wait:1600 sleep:300 down down down \
-			expect:|WH-1000XM3 a sleep:1500 expect:dialog:Could_not_pair_the_headphones a wait:300 \
-			expect:menu:Bluetooth_devices|WH-1000XM3 b sleep:500"
-	@echo "          ... also when pairing took them off the list (not the PIN message of controllers)"
+		--keys "start down down a down down down down down a jobs wait:1600 jobs down down down \
+			expect:|WH-1000XM3 a jobs expect:dialog:Could_not_pair_the_headphones a wait:300 \
+			expect:menu:Bluetooth_devices|WH-1000XM3 b jobs"
+	@echo "          ... also when pairing took them off the list (not the PIN message of controllers); it ends"
+	@echo "          with the screen open: the preview tool waits for the (slow) \"scan off\" of its closing"
 	rm -rf $(UI_CHECK_DIR)/bt
-	FAKE_BT_DIR=$(UI_CHECK_DIR)/bt FAKE_BT_FAIL=gone $(UIPREVIEW) --root $(UI_CHECK_DIR) --quiet \
+	FAKE_BT_DIR=$(UI_CHECK_DIR)/bt FAKE_BT_FAIL=gone FAKE_BT_OFF_S=1 $(UIPREVIEW) --root $(UI_CHECK_DIR) --quiet \
 		--bt-helper $(CURDIR)/tests/fake-rsos-bt.sh \
-		--keys "start down down a down down down down down a sleep:500 wait:1600 sleep:300 down down down \
-			expect:|WH-1000XM3 a sleep:1300 wait:1600 sleep:300 wait:100 sleep:1000 \
+		--keys "start down down a down down down down down a jobs wait:1600 jobs down down down \
+			expect:|WH-1000XM3 a sleep:1300 wait:1600 sleep:300 wait:100 jobs \
 			expect:dialog:Could_not_pair_the_headphones"
+	test "$$(tail -n 1 $(UI_CHECK_DIR)/bt/calls.log)" = "scan off"
 	rm -rf $(UI_CHECK_DIR)/bt
 	FAKE_BT_DIR=$(UI_CHECK_DIR)/bt $(UIPREVIEW) --root $(UI_CHECK_DIR) --quiet \
 		--bt-helper $(CURDIR)/tests/fake-rsos-bt.sh \
-		--keys "start down down a down down down down down a sleep:500 wait:1600 sleep:300 down down down \
-			expect:|WH-1000XM3 a sleep:1500 expect:toast=WH-1000XM3_connected b sleep:500"
+		--keys "start down down a down down down down down a jobs wait:1600 jobs down down down \
+			expect:|WH-1000XM3 a jobs expect:toast=WH-1000XM3_connected b jobs"
 	grep -qx 'pair 00:1B:66:00:00:07' $(UI_CHECK_DIR)/bt/calls.log
 	rm -rf $(UI_CHECK_DIR)/bt $(UI_CHECK_DIR)/data/rsos/settings.ini
 	@echo "check-ui: Game store (tests/fake-rsos-store.sh): the list by system, install, update flag, remove, a full drive"
@@ -493,8 +572,17 @@ INPUT_TEST = $(BUILDDIR)/test_input
 $(INPUT_TEST): $(BUILDDIR)/tests/test_input.o $(filter-out $(UI_BUILD)/host/input/input.o,$(UI_OBJS))
 	$(CC) $(LDFLAGS) -o $@ $^ $(UI_LDLIBS)
 
-check-input: $(INPUT_TEST)
+# Pads plugged in or out while the in-game menu or the switcher is open: the
+# test includes host.c, on a fake display and a fake input layer.
+HOST_PADS_TEST = $(BUILDDIR)/test_host_pads
+$(BUILDDIR)/tests/test_host_pads.o: RSOS_CFLAGS += $(ALSA_CFLAGS)
+$(HOST_PADS_TEST): $(BUILDDIR)/tests/test_host_pads.o $(BUILDDIR)/splash.o $(BUILDDIR)/font8x8.o $(HOST_INPUT_EXTRA_OBJS) \
+		$(filter-out $(BUILDDIR)/host/host.o $(BUILDDIR)/host/host_input_rsos.o,$(HOST_OBJS))
+	$(CC) $(LDFLAGS) $(HOST_EXPORT_LDFLAGS) -o $@ $^ $(DRM_LIBS) $(HOST_LIBS)
+
+check-input: $(INPUT_TEST) $(HOST_PADS_TEST)
 	$(INPUT_TEST)
+	$(HOST_PADS_TEST)
 
 # Broken or odd files (a theme, a gamelist, a font from a USB stick) do not
 # freeze or crash the menu: SVG sizes, include loops, XML text and nesting,
@@ -972,7 +1060,9 @@ ASAN_LDFLAGS  ?= -fsanitize=address,undefined
 # Reports also go to files (log_path): one from a process whose exit status
 # no check looks at (a game child, a helper) still fails the run.
 ASAN_REPORTS   = $(abspath $(ASAN_BUILDDIR))/sanitizer-report
-ASAN_ENV       = ASAN_OPTIONS=detect_leaks=1:detect_stack_use_after_return=1:strict_string_checks=1:check_initialization_order=1:handle_segv=0:handle_sigbus=0:handle_sigfpe=0:handle_sigill=0:log_path=$(ASAN_REPORTS) \
+# RSOS_NO_RLIMIT: rsos-store limits the address space of a port's extractor,
+# and the sanitizer's shadow memory does not fit (make check keeps the limit).
+ASAN_ENV       = RSOS_NO_RLIMIT=1 ASAN_OPTIONS=detect_leaks=1:detect_stack_use_after_return=1:strict_string_checks=1:check_initialization_order=1:handle_segv=0:handle_sigbus=0:handle_sigfpe=0:handle_sigill=0:log_path=$(ASAN_REPORTS) \
 	UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:log_path=$(ASAN_REPORTS)
 check-asan:
 	@mkdir -p $(ASAN_BUILDDIR) && rm -f $(ASAN_REPORTS)*
@@ -1032,4 +1122,4 @@ include stream.mk
 
 -include $(LIB_OBJS:.o=.d) $(KMSTEST_OBJS:.o=.d) $(SELFTEST_OBJS:.o=.d) $(KMS_TEST_OBJS:.o=.d) $(BUILDDIR)/main.d \
 	$(BUILDDIR)/tests/test_loader.d $(BUILDDIR)/tests/test_board.d $(BUILDDIR)/tests/test_i18n.d \
-	$(BUILDDIR)/tests/test_robust.d $(BUILDDIR)/tests/test_input.d
+	$(BUILDDIR)/tests/test_robust.d $(BUILDDIR)/tests/test_input.d $(BUILDDIR)/tests/test_host_pads.d

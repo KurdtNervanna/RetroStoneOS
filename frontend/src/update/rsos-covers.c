@@ -121,6 +121,7 @@ static const char *const g_kind_name[2] = { "titles", "boxarts" };
 static const char *const g_kind_dir[2] = { "Named_Titles", "Named_Boxarts" };
 
 static int mkdir_p(const char *dir);
+static enum rsu_err download(const char *url, struct membuf *m, char *err, size_t errlen);
 
 static void on_term(int sig)
 {
@@ -447,8 +448,6 @@ static int index_load(struct index *ix, const char *sys, const char *lr, int kin
 {
 	char path[1100], line[1024], enc[600], url[1024];
 	struct membuf m = { .max = INDEX_MAX };
-	struct http_opts o;
-	struct http_resp r;
 	struct stat st;
 	FILE *f;
 	int cap = 0;
@@ -473,14 +472,7 @@ static int index_load(struct index *ix, const char *sys, const char *lr, int kin
 	}
 	url_encode(lr, enc, sizeof(enc));
 	snprintf(url, sizeof(url), SERVER "/%s/%s/", enc, g_kind_dir[kind]);
-	http_opts_init(&o);
-	for (int attempt = 0; attempt < 2 && !g_cancel; attempt++) {
-		m.len = 0;
-		*e = http_get(&o, url, 0, -1, NULL, mem_data, &m, &r, err, errn);
-		if (!*e)
-			break;
-		fprintf(stderr, "rsos-covers: %s: listing: %s%s\n", sys, err, attempt ? "" : ", again");
-	}
+	*e = download(url, &m, err, errn);
 	if (*e || !m.b || index_parse(ix, m.b) <= 0) {
 		if (!*e) {
 			*e = RSU_E_NETWORK;
@@ -695,24 +687,15 @@ static int suggest(const struct index *ix, int kind, const char *query, const ch
 static int fetch_cover(const char *lr, int kind, const char *name, const char *out, int max, enum rsu_err *ep,
 		       char *err, size_t errn)
 {
-	struct http_opts o;
-	struct http_resp r;
 	struct membuf m = { .max = IMAGE_MAX };
-	enum rsu_err e = RSU_OK;
+	enum rsu_err e;
 	char enc[1600], lre[600], url[2400], tmp[1800];
 	int rc = -1;
 
 	url_encode(name, enc, sizeof(enc));
 	url_encode(lr, lre, sizeof(lre));
 	snprintf(url, sizeof(url), SERVER "/%s/%s/%s.png", lre, g_kind_dir[kind], enc);
-	http_opts_init(&o);
-	/* the server is slow at times: one more try */
-	for (int attempt = 0; attempt < 2 && !g_cancel; attempt++) {
-		m.len = 0;
-		e = http_get(&o, url, 0, -1, NULL, mem_data, &m, &r, err, errn);
-		if (!e)
-			break;
-	}
+	e = download(url, &m, err, errn);
 	snprintf(tmp, sizeof(tmp), "%s.tmp", out);
 	if (e || !m.b || covers_img_write(m.b, m.len, max, 85, tmp) < 0) {
 		if (!e)
@@ -787,6 +770,34 @@ void http_opts_init(struct http_opts *o)
 	o->max_redirects = 5;
 	o->user_agent = "RetroStoneOS-covers";
 	o->cancel = &g_cancel;
+}
+
+/*
+ * GET url into m, two tries (the server is slow at times). After GONE_MAX
+ * downloads in a row without an answer the network is gone (WiFi off, router
+ * switched off): the others fail at once. Each could wait for two time-outs,
+ * hours for a big library, and the menu has no other storage task meanwhile.
+ */
+#define GONE_MAX 3
+static enum rsu_err download(const char *url, struct membuf *m, char *err, size_t errlen)
+{
+	static int gone;
+	enum rsu_err e = RSU_E_CANCELLED;
+	struct http_opts o;
+	struct http_resp r;
+
+	snprintf(err, errlen, "%s", gone >= GONE_MAX ? "no network" : "cancelled");
+	if (gone >= GONE_MAX)
+		return RSU_E_NETWORK;
+	http_opts_init(&o);
+	for (int attempt = 0; attempt < 2 && !g_cancel; attempt++) {
+		m->len = 0;
+		e = http_get(&o, url, 0, -1, NULL, mem_data, m, &r, err, errlen);
+		if (!e)
+			break;
+	}
+	gone = e == RSU_E_NETWORK ? gone + 1 : 0;
+	return e;
 }
 
 /* --suggest and --get: one system, for the menu's Choose cover. Prints "ok
@@ -878,7 +889,7 @@ int main(int argc, char **argv)
 	const char *margs[3] = { NULL, NULL, NULL };
 	int kind = K_BOXARTS, replace = 0;
 	int max = 400, ngames = 0, cap = 0, found = 0, missing = 0, failed = 0, done = 0, net_ok = 0;
-	static struct game *games;            /* needed until the end: never freed */
+	static struct game *games;            /* kept until the end (static: no leak report) */
 	FILE *f, *mf = NULL;
 	char line[4096];
 	enum rsu_err last = RSU_OK;

@@ -10,11 +10,9 @@ Hand the output out from 64 kB buffers instead, each used by one job only (the
 GP of a later job would otherwise wait for the PP of an earlier one). And look
 for a buffer where it was last time before searching the whole list.
 
-Tried on the RetroStone2 on 2026-12-27: same pictures, Star Fox 64 at 95 instead
-of 68 % of full speed. docs/efficiency.md, "Nintendo 64: more speed".
+Tried on a RetroStone2 Pro: same pictures, Star Fox 64 at 95 instead of 70 % of
+full speed. docs/graphics-driver.md in RetroStoneOS.
 Licence: MIT, as Mesa. For Mesa 26.0.1.
-
-Signed-off-by: RetroStoneOS
 ---
 --- a/src/gallium/drivers/lima/lima_bo.h
 +++ b/src/gallium/drivers/lima/lima_bo.h
