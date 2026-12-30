@@ -5,7 +5,7 @@ The base is the same: the same kernel, the same menu, the same systems. The fork
 **RetroStone2**, and tries them out first. This page says what is different, what comes next, what the official project
 has taken over, and how to switch between the two.
 
-State of 2026-12-28: the newest fork release is **0.1.6.35**, based on the newest official one, **0.1.6**.
+State of 2026-12-29: the newest fork release is **0.1.6.35**, based on the newest official one, **0.1.6**.
 
 **Which one should I use?** If you want the stable, official system, use the official image. If you want the extra
 features below (native N64 ports above all), use the fork. Both run on the same RetroStone2.
@@ -23,6 +23,7 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 | Native ports follow HDMI live with picture and sound, N64 pad layouts per port, sound over Bluetooth headphones | no | yes |
 | **Game store**: Settings > Game store installs a port made from *your own ROM* ([docs/store-ports.md](docs/store-ports.md)) | no | yes |
 | **Movies**: a film player in the menu that uses the console's video chip, with posters and descriptions ([docs/movies.md](docs/movies.md)) | no | yes (since 0.1.6.34) |
+| **Steam**: play the games of your PC on the console, through Steam's own Remote Play, with nothing extra on the PC ([docs/streaming.md](docs/streaming.md)) | no | in the code, not in a release yet |
 | **Faster and lighter**: newer or faster emulators (NES, SNES, N64, Game Boy, Master System, CPC, MSX and others), a leaner kernel, steadier saving ([docs/efficiency.md](docs/efficiency.md)) | no | yes (since 0.1.6.34) |
 | **Faster Nintendo 64**: a build of the emulator tuned with real games, and a graphics driver change that native ports and films use too ([docs/efficiency.md](docs/efficiency.md#nintendo-64-more-speed)) | the driver change: in the code since 2026-12-28; the emulator build: offered | yes (since 0.1.6.35) |
 | *Move games between drives* takes ports along whole, with settings and saves | no (it has no ports) | yes |
@@ -49,7 +50,6 @@ Work on branches of its own, not part of a release:
 
 | Work | Branch | State |
 |---|---|---|
-| Steam streaming: games from a PC through Steam's own Remote Play | [`streaming`](https://github.com/KurdtNervanna/RetroStoneOS/tree/streaming) | a section in the menu; works with a real PC, first game played ([docs/streaming.md](docs/streaming.md)) |
 | Video test: measures the console's video chip | [`video-test`](https://github.com/KurdtNervanna/RetroStoneOS/tree/video-test) | done, kept for reference: *Movies* was built from its results |
 
 ## What has been offered back to the official project

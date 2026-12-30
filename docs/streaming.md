@@ -3,7 +3,7 @@
 Play the games of your PC on the RetroStone2: the PC runs them, the console shows the picture, plays the sound and sends
 the buttons. It uses Steam's own Remote Play, as a Steam Deck does. **Nothing is installed on the PC but Steam.**
 
-Branch `streaming`, not part of any release yet. What has been tried on a real console and what has not is listed under
+In the code since 2026-12-29, not part of a release yet. What has been tried on a real console and what has not is listed under
 [Status](#status).
 
 ## Using it
