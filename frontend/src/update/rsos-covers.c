@@ -108,6 +108,8 @@ static const struct {
 	{ "scummvm", "ScummVM" },
 	{ "doom", "DOOM" },
 	{ "cavestory", "Cave Story" },
+	/* the Ports section: nearly all of them were Nintendo 64 games */
+	{ "native", "Nintendo - Nintendo 64" },
 };
 
 static const char *g_progress;

@@ -133,6 +133,7 @@ mkupdate: $(UPD_MKUPDATE)
 
 check-update: $(UPD_TEST) $(UPD_BIN) $(UPD_MKUPDATE) $(STORE_BIN) $(COVERS_BIN)
 	sh $(UPD_DIR)/src/update/tests/films_test.sh $(COVERS_BIN) $(abspath $(BUILDDIR))/films-check/$$(date +%s%N)
+	sh $(UPD_DIR)/src/update/tests/covers_test.sh $(COVERS_BIN) $(abspath $(BUILDDIR))/covers-check/$$(date +%s%N)
 	$(UPD_TEST) $(abspath $(BUILDDIR))/update-check
 	sh $(UPD_DIR)/src/update/tests/cli_test.sh $(UPD_BIN) $(UPD_MKUPDATE) $(abspath $(BUILDDIR))/update-cli
 	sh $(UPD_DIR)/src/update/tests/store_test.sh $(STORE_BIN) $(UPD_MKUPDATE) $(abspath $(BUILDDIR))/store-check $(UPD_DIR)/../scripts/store/make-catalog.py
