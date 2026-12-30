@@ -128,6 +128,38 @@ Arcade romsets are version-specific: a MAME 2003-Plus set usually does not load 
 BIOS files go to the libretro system directory that the frontend returns for `RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY`.
 We suggest `/data/bios/`. Arcade BIOS zips stay in the ROM folder.
 
+## PlayStation: disc images
+
+The menu lists `.cue`, `.m3u`, `.chd`, `.pbp`, `.img`, `.bin` and `.iso`. In the fork, pcsx_rearmed also plays three kinds of
+images that it refused before ("unsupported/invalid CD image"). They come from general CD programs that know data
+discs only:
+
+| The image | What is wrong | What happens now |
+|---|---|---|
+| Mode 1 sectors (`MODE1/2352` in the `.cue`) | PlayStation discs are Mode 2: the data sits 8 bytes further on | moved to its place |
+| File names without their version (also in `.iso` files) | `SYSTEM.CNF` for `SYSTEM.CNF;1`: neither the emulator nor the game finds a file | the names get it back |
+| 2,448 bytes per sector, no `.ccd` | 96 bytes of subchannel data after each sector, and nothing that says so | skipped |
+
+This happens sector by sector **while the game reads**. The file is never written to, it needs no room and no waiting, and
+images that worked before are read as before.
+
+**What cannot be repaired:** such a program also cuts streamed music and films short (`.XA`, `.STR`). That data is not in
+the file any more. The console says *Faulty copy of this disc: music and films are missing* at the start; the game may
+be silent, or stop where it wants to play them. Only another copy of the disc helps.
+
+A folder too full to take the longer names stays as it is (a note in the log). Original discs keep their folders small
+enough for that.
+
+Tested on 2026-12-30:
+
+- **On the console**, in memory, without picture or sound output: *Crash Bandicoot* (Mode 1) reaches its title screen and
+  intro, *Masters of Monsters* and *Martian Gothic* (2,448 bytes) start. *Colin McRae Rally 2.0* (Mode 1, music and films
+  cut) stops at its first screen. Not played for longer yet.
+- **On the PC**: made-up images of every kind, every file found and read; good images give the same bytes as before; 300
+  deliberately damaged images, no crash.
+
+The patch: `package/libretro-pcsx-rearmed/0001-cdriso-play-images-that-a-CD-program-rewrote.patch`.
+
 ## GPU or software
 
 | Core | Rendering | GLES needed |

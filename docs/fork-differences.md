@@ -1,11 +1,11 @@
-# Official RetroStoneOS 0.1.7 and this fork 0.1.7.37: every difference
+# Official RetroStoneOS 0.1.7 and this fork 0.1.7.38: every difference
 
 [FORK.md](../FORK.md) is the short version. This page is the exact one: what is in one system and not in the other, down
 to packages, kernel options and patches.
 
 - **Official**: [0.1.7](https://github.com/PaddleStroke/RetroStoneOS/releases/tag/v0.1.7) of 2026-12-28, the newest
   official release on 2026-12-30.
-- **Fork**: 0.1.7.37, the official 0.1.7 with the fork's own work on top. Not released yet: the newest download is 0.1.6.36.
+- **Fork**: 0.1.7.38, the official 0.1.7 with the fork's own work on top. Not released yet: the newest download is 0.1.6.36.
 - **What was compared**: the source code of both. The finished card images were not unpacked side by side.
 
 So there is one list: what the fork has on top. What only the official project offers is
@@ -21,7 +21,7 @@ So there is one list: what the fork has on top. What only the official project o
 
 ## In short
 
-| | Official 0.1.7 | Fork 0.1.7.37 |
+| | Official 0.1.7 | Fork 0.1.7.38 |
 |---|---|---|
 | Boards with a ready image | RetroStone1, RetroStone2, Orange Pi and Raspberry Pi boards (9 images) | **RetroStone2 and RetroStone2 Pro only** |
 | Built-in RetroStone games | 63 | 63 |
@@ -56,6 +56,7 @@ save states, HDMI switching for emulated games, network shares.
 | **Covers** | title screens or box art, better matching, *Choose cover*, list of games without a picture | offered in [#69](https://github.com/PaddleStroke/RetroStoneOS/pull/69) |
 | **Controllers** | kinds of pads (N64, GameCube, others), Nintendo's N64, NES and Mega Drive pads for the Switch by their own layout, buttons can be skipped in the set-up | [input-design.md](input-design.md) |
 | **Move games between drives** | takes ports along with settings and saves | |
+| **PlayStation** | disc images that a CD program rewrote play as they are | [cores.md](cores.md#playstation-disc-images) |
 
 ### Programs and libraries
 
@@ -75,6 +76,7 @@ save states, HDMI switching for emulated games, network shares.
 | FFmpeg | 4 | the video engine of the A20 decodes H.264, MPEG-2 and VP8; repairs for jumping in a film and for its memory |
 | mpv | 1 | the picture goes to the screen the menu uses |
 | SDL2 | 1 | native games follow HDMI and the built-in screen |
+| pcsx_rearmed | 2 | PlayStation images with Mode 1 sectors, incomplete file names or subchannel data are put right while they are read; a rare crash in any game |
 | parallel_n64 | 3 more than the official one | no picture drawn twice, sprite textures reused, far things no longer black |
 
 ### Kernel
@@ -109,7 +111,7 @@ Measurements: [efficiency.md](efficiency.md#kernel).
 
 ### Emulator versions
 
-| Emulator | Systems | Official 0.1.7 | Fork 0.1.7.37 | Built differently in the fork |
+| Emulator | Systems | Official 0.1.7 | Fork 0.1.7.38 | Built differently in the fork |
 |---|---|---|---|---|
 | fceumm | NES | `236ccdfc` | `fb919fb6` | yes |
 | snes9x2005 | SNES | same | same | yes |
@@ -127,7 +129,7 @@ What each one brings, with measurements and compatibility: [efficiency.md](effic
 
 ### Updates
 
-| | Official 0.1.7 | Fork 0.1.7.37 |
+| | Official 0.1.7 | Fork 0.1.7.38 |
 |---|---|---|
 | Asks for updates at | PaddleStroke/RetroStoneOS | KurdtNervanna/RetroStoneOS |
 | Accepts packages signed with | the official key | the fork's key |
@@ -154,4 +156,4 @@ git diff v0.1.7 pro-storage -- buildroot-external         # packages, kernel, pa
 git log --no-merges --oneline v0.1.7..pro-storage         # the fork's changes one by one
 ```
 
-In numbers: 264 files differ, most of them new files of the fork.
+In numbers: 267 files differ, most of them new files of the fork.

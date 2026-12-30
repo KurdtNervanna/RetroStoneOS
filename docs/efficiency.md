@@ -153,7 +153,7 @@ Country 2, F-Zero and Super Metroid were run once per emulator, the others in th
   against itself; the other four were repeated 3 to 8 times per version, and both show the same two pictures. *Alundra
   2* does not start in version 33 and starts in the new one, three times out of three. 4 start in neither: two images
   were converted to "Mode 1" sectors (PlayStation discs are Mode 2), two have 2,448 bytes per sector (with subchannel
-  data).
+  data). Since 0.1.7.38 both kinds are read ([cores.md](cores.md#playstation-disc-images)).
 - Temperature after 20 minutes of this: 45 degrees C. No kernel message, no crash.
 
 N64 has [its own section](#nintendo-64). Not covered: the systems without games on this console (Master System, CPC,
@@ -210,12 +210,48 @@ the console, without picture or sound output, with button presses:
 
 - The crash is a memory error (signal 11) that ends the game. It comes by chance: the same disc with the same input ran
   through in its other runs. It happened with and without a loaded state, and with the emulator's threads on and off.
-- The cause is not known. In both recorded crashes the bad address looks like an instruction of the generated program
-  code (0xe3a06b40, 0xe3010114), and the caller was generated code. The reported place in the library (0x8e960,
-  0x8f6dc, both in `SPUwriteRegister`) does not fit such an access, so it may mislead.
+- In both recorded crashes the bad address looks like an instruction of the generated program code (0xe3a06b40,
+  0xe3010114), and the caller was generated code. The reported place in the library (0x8e960, 0x8f6dc, both in
+  `SPUwriteRegister`) does not fit such an access. **The cause is known since 2026-12-30**, see
+  [below](#playstation-the-rare-crash-found-and-repaired). It was in version 33's emulator too, only rarer or not seen.
 - Apart from that, 24 of the 30 discs are the same in both versions in picture and sound (threads off). 4 discs start in
   neither, see the list above.
 - **Before a later update**: run the endurance test again. One run per disc is not enough to see this.
+
+### PlayStation: the rare crash, found and repaired
+
+Since 0.1.7.38. *Masters of Monsters*, which starts since that version, crashed 3 times in 384 runs. (With 0.1.7.37's
+emulator and a proper copy of the disc it did not in 371 runs, but the fault is in that code too.) A snapshot of the
+memory showed why:
+
+- The emulator translates a game into program code piece by piece. The first jump from one piece to another goes to a
+  helper (`dyna_linker`), which then changes the jump so that it leads straight there.
+- On 32-bit ARM the emulator did not tell the processor about that change, to save a system call. It expected either the
+  old jump or the new one.
+- The A20's Cortex-A7 also does **a mix of both**: it runs the instructions of the old target with the program counter of
+  the new one. The helper then gets two instructions instead of two addresses, and the game ends with signal 11. The
+  reported place is wrong for the same reason.
+
+Every register in the snapshot fits this, and so do the two crashes above. A small program shows it without any game
+([old-jump-test.c](../buildroot-external/board/retrostone2/tests/old-jump-test.c)), 5 seconds per line on each of
+the two cores:
+
+| How the jump is changed | Changes | Mixed jumps |
+|---|---|---|
+| as the emulator did it | 2,131,800 | **2,553** |
+| `isb` after the change and after an old jump | 2,200,600 | 0 |
+| cache call after an old jump only | 1,979,000 | 1 |
+| cache call at the change (used now, as the emulator always did on 64-bit ARM) | 1,991,400 | 0 |
+
+- **With real games** on the console, without picture or sound output: *Masters of Monsters* 556 times, no crash. All 30
+  discs that start still start, with the same picture after 900 frames as before; six discs alternate between two or more
+  pictures with either emulator.
+- **Speed**: no difference measured (3 discs, 1,500 frames, twice each).
+- The newest pcsx_rearmed (looked at on 2026-12-30) still has the fault. With this patch the update that was taken back
+  could be tried again.
+- The Nintendo 64 emulator, which has the same roots, does it right.
+
+The patch: `package/libretro-pcsx-rearmed/0002-new_dynarec-tell-the-processor-about-every-linked-jump.patch`.
 
 ### Updated, but not tried with a real game
 

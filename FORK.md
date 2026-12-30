@@ -5,7 +5,7 @@ The base is the same: the same kernel, the same menu, the same systems. The fork
 **RetroStone2**, and tries them out first. This page says what is different, what comes next, what the official project
 has taken over, and how to switch between the two.
 
-This page describes the code of version **0.1.7.37**, which is based on the official **0.1.7** and has everything that
+This page describes the code of version **0.1.7.38**, which is based on the official **0.1.7** and has everything that
 release has. **It is not released yet.** The newest version you can download is **0.1.6.36**, still based on the official
 0.1.6 ([Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases)).
 
@@ -16,10 +16,10 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 
 ## What the fork adds
 
-| Feature | Official 0.1.7 | This fork 0.1.7.37 |
+| Feature | Official 0.1.7 | This fork 0.1.7.38 |
 |---|---|---|
 | Emulated systems, menu, themes, save states, HDMI switching | yes | yes (same menu; several emulators newer or faster, see below) |
-| 63 built-in RetroStone games, the Amiga (experimental), the repairs of 0.1.7 | yes | yes (since 0.1.7.37) |
+| 63 built-in RetroStone games, the Amiga (experimental), the repairs of 0.1.7 | yes | yes (since 0.1.7.38) |
 | RetroStone2 Pro: eMMC, M.2 drive, starter card, memory speed ([docs/pro-storage.md](docs/pro-storage.md)) | yes (since 0.1.4) | yes (same code) |
 | Bluetooth controllers, keyboards in the menus, controller battery level | yes (since 0.1.5) | yes |
 | Bluetooth that finds devices on the RetroStone2, headphones ([docs/bluetooth-audio.md](docs/bluetooth-audio.md)) | yes (since 0.1.6) | yes |
@@ -32,6 +32,8 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 | **Faster and lighter**: newer or faster emulators (NES, SNES, N64, Game Boy, Master System, CPC, MSX and others), a leaner kernel, steadier saving ([docs/efficiency.md](docs/efficiency.md)) | no | yes (since 0.1.6.34) |
 | **Faster Nintendo 64**: a build of the emulator tuned with real games, and a graphics driver change that native ports and films use too ([docs/efficiency.md](docs/efficiency.md#nintendo-64-more-speed)) | the driver change: yes (since 0.1.7); the emulator build: offered | yes (since 0.1.6.35) |
 | *Move games between drives* takes ports along whole, with settings and saves | no (it has no ports) | yes |
+| **PlayStation discs that a CD program rewrote** play without converting them ([docs/cores.md](docs/cores.md#playstation-disc-images)) | no | yes (since 0.1.7.38) |
+| A rare crash of PlayStation games, repaired ([docs/efficiency.md](docs/efficiency.md#playstation-the-rare-crash-found-and-repaired)) | no | yes (since 0.1.7.38) |
 | CPU speed setting (1008 / 1056 MHz, with a shutdown-confirmed trial) | no | yes |
 | Game covers: title screens, smarter matching, *Choose cover* | basic covers | extended |
 | WiFi network chosen from a list; addresses shown next to the switches | offered | yes |
@@ -51,7 +53,7 @@ Normal in-game saves work in every version. For save states ("quick saves"):
 
 - States made with 0.1.5.33 load in 0.1.6.34, apart from those of some arcade games.
 - Nintendo 64 states made with 0.1.6.34 or later do **not** load in 0.1.5.33 or in the official image.
-- 0.1.6.35, 0.1.6.36 and 0.1.7.37 have the same emulator versions as 0.1.6.34.
+- 0.1.6.35, 0.1.6.36 and 0.1.7.38 have the same emulator versions as 0.1.6.34.
 
 ## What comes next
 

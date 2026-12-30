@@ -141,9 +141,15 @@ The driver change is in the official code too since 2026-12-28, and the emulator
 with nothing extra on the PC ([docs/streaming.md](docs/streaming.md)). *Choose cover* works for games in the Ports list,
 and films use less video memory and give it back.
 
-**New in 0.1.7.37** (in the code, not released yet): everything of the official 0.1.7. That is 25 more built-in RetroStone
-games (63 in all), the Amiga (experimental), the D-pad in Master System games with every emulator, and many repairs of
-saves, updates, controllers and WiFi.
+**New in 0.1.7.38** (in the code, not released yet):
+
+- **Everything of the official 0.1.7**: 25 more built-in RetroStone games (63 in all), the Amiga (experimental), the D-pad
+  in Master System games with every emulator, and many repairs of saves, updates, controllers and WiFi.
+- **PlayStation discs in a wrong format** that were refused so far play now, as they are, with no converting
+  ([which ones](docs/cores.md#playstation-disc-images)). A copy that has lost its music and films says so at the start.
+- **A rare crash of PlayStation games** is repaired. It came from the emulator itself and could hit any game
+  ([what it was](docs/efficiency.md#playstation-the-rare-crash-found-and-repaired)).
+- Left and Right in a game list no longer stop at an empty Steam list.
 
 Every change, how it was measured and how to undo it: **[docs/efficiency.md](docs/efficiency.md)**.
 
