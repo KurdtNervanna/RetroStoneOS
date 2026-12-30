@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "one_stick.h"
 #include "picture.h"
 
 #define QUEUE 32                 /* states Steam has not got yet, per pad */
@@ -38,6 +39,7 @@ static struct {
 	struct pad pad[INPUT_MAX_PORTS];
 	unsigned mask;
 	int64_t guide_until;
+	struct one_stick one;          /* main thread */
 	struct pads_counts c;
 } I = { .mu = PTHREAD_MUTEX_INITIALIZER, .mask = 1 };
 
@@ -437,14 +439,20 @@ bool pads_update(struct input *in)
 	for (int p = 0; p < INPUT_MAX_PORTS; p++) {
 		struct pad_state s = { 0 };
 
-		if (mask & (1u << p))
-			pad_map(input_port_buttons(in, p), input_port_analog_button(in, p, IN_L2),
-				input_port_analog_button(in, p, IN_R2),
-				(const int16_t[4]){ input_port_analog(in, p, IN_STICK_LEFT, IN_AXIS_X),
-						    input_port_analog(in, p, IN_STICK_LEFT, IN_AXIS_Y),
-						    input_port_analog(in, p, IN_STICK_RIGHT, IN_AXIS_X),
-						    input_port_analog(in, p, IN_STICK_RIGHT, IN_AXIS_Y) },
+		if (mask & (1u << p)) {
+			uint16_t btn = input_port_buttons(in, p);
+			int16_t axes[4] = { input_port_analog(in, p, IN_STICK_LEFT, IN_AXIS_X),
+					    input_port_analog(in, p, IN_STICK_LEFT, IN_AXIS_Y),
+					    input_port_analog(in, p, IN_STICK_RIGHT, IN_AXIS_X),
+					    input_port_analog(in, p, IN_STICK_RIGHT, IN_AXIS_Y) };
+			struct input_port_info pi;
+
+			input_port_info(in, p, &pi);
+			if (pi.device == -1 && pi.has_analog)
+				one_stick(&I.one, mono_us(), input_port_held(in, p), &btn, axes);
+			pad_map(btn, input_port_analog_button(in, p, IN_L2), input_port_analog_button(in, p, IN_R2), axes,
 				guide && p == 0, &s);
+		}
 		push(&I.pad[p], &s);
 		want[p] = mono_us() < I.pad[p].rumble_end ? I.pad[p].rumble : 0;
 	}

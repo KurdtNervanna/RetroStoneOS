@@ -756,7 +756,7 @@ msgid "This game cannot start: its launch script is missing."
 msgstr ""
 
 #. TRANSLATORS: %s is a system error message (in English)
-#: src/main.c:2614 src/main.c:2684 src/main.c:3086
+#: src/main.c:2614 src/main.c:2685 src/main.c:3087
 #, c-format
 msgid "Cannot start the game process (%s)."
 msgstr ""
@@ -776,107 +776,108 @@ msgid ""
 "Steam is starting on %s...\n"
 "\n"
 "Select + Start: back to the menu\n"
-"Select + X: the Steam button"
+"Select + X: the Steam button\n"
+"Select + stick: the camera"
 msgstr ""
 
 #. TRANSLATORS: above the code, when Steam has forgotten this console;
 #. %s is the PC's name
-#: src/main.c:2657
+#: src/main.c:2658
 #, c-format
 msgid "Steam on %s asks for a code. Type this one there:"
 msgstr ""
 
 #. TRANSLATORS: a film's file is gone or its drive is not there
-#: src/main.c:2823
+#: src/main.c:2824
 msgid "This video cannot be opened."
 msgstr ""
 
 #. TRANSLATORS: %s = the video format (H.265), then the width and
 #. the height; HandBrake is a program for the PC
-#: src/main.c:2836
+#: src/main.c:2837
 #, c-format
 msgid "This video is too much for the console (%s, %dx%d). Convert it on a PC with HandBrake: H.264, 1080p or less."
 msgstr ""
 
 #. TRANSLATORS: over a film at its start: what the buttons do (two short
 #. lines, about 40 letters each)
-#: src/main.c:2842
+#: src/main.c:2843
 msgid ""
 "A: pause   Left/Right: 10 s   Up/Down: 1 min\n"
 "X: subtitles   Y: language   B: menu"
 msgstr ""
 
 #. TRANSLATORS: added to it for a film that may not run smoothly
-#: src/main.c:2845
+#: src/main.c:2846
 msgid ""
 "\n"
 "This video is heavy for the console: it may stutter."
 msgstr ""
 
 #. TRANSLATORS: %s is the system's error text
-#: src/main.c:2854
+#: src/main.c:2855
 #, c-format
 msgid "Cannot start the video player (%s)."
 msgstr ""
 
 #. TRANSLATORS: %d is the player's exit code
-#: src/main.c:2863
+#: src/main.c:2864
 #, c-format
 msgid "This video could not be played (%d). It may be damaged or in an unknown format."
 msgstr ""
 
-#: src/main.c:2899
+#: src/main.c:2900
 msgid "No emulator is installed for this game."
 msgstr ""
 
-#: src/main.c:2906
+#: src/main.c:2907
 msgid "This game cannot start (missing BIOS?)."
 msgstr ""
 
 #. TRANSLATORS: the automatic power-off (no input for a while)
 #. was stopped because the game's state could not be saved
-#: src/main.c:3101
+#: src/main.c:3102
 msgid "Automatic power-off cancelled: the game could not be saved."
 msgstr ""
 
-#: src/main.c:3113 src/ui/ui.c:594
+#: src/main.c:3114 src/ui/ui.c:594
 msgid "The game could not be started."
 msgstr ""
 
 #. TRANSLATORS: boot message: the SD card's data partition (games, saves)
-#: src/main.c:3198
+#: src/main.c:3199
 msgid "The data partition could not be restored. Your games and saves may need to be copied again."
 msgstr ""
 
-#: src/main.c:3202
+#: src/main.c:3203
 msgid "The data partition was unreadable and was reformatted."
 msgstr ""
 
-#: src/main.c:3205
+#: src/main.c:3206
 msgid "The data partition has errors: saving may fail. Back up your saves."
 msgstr ""
 
 #. TRANSLATORS: boot toast: the SD card's data partition is mounted read-only
 #. (its first-boot setup finishes at the next start)
-#: src/main.c:3213
+#: src/main.c:3214
 msgid "Storage is read-only until the console restarts"
 msgstr ""
 
-#: src/main.c:3218
+#: src/main.c:3219
 msgid "The last update didn't start; the previous version was restored."
 msgstr ""
 
-#: src/main.c:3224
+#: src/main.c:3225
 msgid "The SD card was checked after an unexpected power loss"
 msgstr ""
 
 #. TRANSLATORS: boot screen under the logo (first start, or after an update)
-#: src/main.c:3506
+#: src/main.c:3507
 msgid "Preparing the SD card, please wait..."
 msgstr ""
 
 #. TRANSLATORS: boot screen under the logo, after the power was cut
-#: src/main.c:3508
+#: src/main.c:3509
 msgid "Checking the SD card, please wait..."
 msgstr ""
 
@@ -963,7 +964,7 @@ msgstr ""
 msgid "CONNECT"
 msgstr ""
 
-#: src/ui/bt_ui.c:287 src/ui/steam_ui.c:370 src/ui/steam_ui.c:384
+#: src/ui/bt_ui.c:287 src/ui/steam_ui.c:370 src/ui/steam_ui.c:386
 msgid "FORGET"
 msgstr ""
 
@@ -1023,7 +1024,7 @@ msgid "%s forgotten"
 msgstr ""
 
 #: src/ui/bt_ui.c:376 src/ui/bt_ui.c:380 src/ui/screens.c:1167 src/ui/screens.c:1312
-#: src/ui/screens.c:1470 src/ui/steam_ui.c:468 src/ui/storage.c:1896 src/ui/transfer_ui.c:1908
+#: src/ui/screens.c:1470 src/ui/steam_ui.c:470 src/ui/storage.c:1896 src/ui/transfer_ui.c:1908
 msgid "failed"
 msgstr ""
 
@@ -1908,7 +1909,7 @@ msgstr ""
 #. TRANSLATORS: dialog button, uppercase, short: not now
 #. TRANSLATORS: dialog buttons, uppercase, short (LATER is selected)
 #: src/ui/screens.c:1714 src/ui/screens.c:2057 src/ui/screens.c:2084 src/ui/screens.c:2101
-#: src/ui/steam_ui.c:445 src/ui/storage.c:1187 src/ui/storage.c:1202 src/ui/storage.c:1395
+#: src/ui/steam_ui.c:447 src/ui/storage.c:1187 src/ui/storage.c:1202 src/ui/storage.c:1395
 #: src/ui/ui.c:1199 src/ui/update_ui.c:898
 msgid "LATER"
 msgstr ""
@@ -2840,38 +2841,40 @@ msgid ""
 "%s\n"
 "\n"
 "Select + Start: back to this menu\n"
-"Select + X: the Steam button"
+"Select + X: the Steam button\n"
+"Select + stick: the camera"
 msgstr ""
 
 #. TRANSLATORS: the
 #. same with a game running on that PC
-#: src/ui/steam_ui.c:378
+#: src/ui/steam_ui.c:379
 #, c-format
 msgid ""
 "A game is running on %s. Playing here takes over its screen.\n"
 "\n"
 "Select + Start: back to this menu\n"
-"Select + X: the Steam button"
+"Select + X: the Steam button\n"
+"Select + stick: the camera"
 msgstr ""
 
 #. TRANSLATORS: dialog buttons, uppercase, short: opens Steam on the
 #. PC (its Big Picture), shows the PC's desktop
-#: src/ui/steam_ui.c:382 src/ui/steam_ui.c:443
+#: src/ui/steam_ui.c:384 src/ui/steam_ui.c:445
 msgid "PLAY"
 msgstr ""
 
-#: src/ui/steam_ui.c:383
+#: src/ui/steam_ui.c:385
 msgid "PC DESKTOP"
 msgstr ""
 
 #. TRANSLATORS: the Steam section's title: the name of the PC program
-#: src/ui/steam_ui.c:405 src/ui/systems.c:83
+#: src/ui/steam_ui.c:407 src/ui/systems.c:83
 msgctxt "system"
 msgid "Steam"
 msgstr ""
 
 #. TRANSLATORS: paired: %s is the PC's name
-#: src/ui/steam_ui.c:442
+#: src/ui/steam_ui.c:444
 #, c-format
 msgid "%s knows this console now."
 msgstr ""

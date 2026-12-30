@@ -2649,7 +2649,8 @@ static int launch_stream(const struct ui_launch *req)
 
 	/* TRANSLATORS: on the empty screen while a stream starts; %s is the
 	 * PC's name; Select, Start and X are buttons of the console */
-	snprintf(hint, sizeof(hint), _("Steam is starting on %s...\n\nSelect + Start: back to the menu\nSelect + X: the Steam button"),
+	snprintf(hint, sizeof(hint), _("Steam is starting on %s...\n\nSelect + Start: back to the menu\nSelect + X: the Steam button\n"
+		 "Select + stick: the camera"),
 		 req->game_name);
 	snprintf(e_hint, sizeof(e_hint), "RSOS_STREAM_HINT=%s", hint);
 	/* TRANSLATORS: above the code, when Steam has forgotten this console;

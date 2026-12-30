@@ -6,7 +6,8 @@
 #   make rsos-stream [IHSLIB=DIR]   DIR has its include/ and lib/libihslib.so;
 #                                   without it the compiler finds them
 STREAM      = $(BUILDDIR)/rsos-stream
-STREAM_SRCS = src/stream/stream.c src/stream/steam.c src/stream/picture.c src/stream/sound.c src/stream/pads.c
+STREAM_SRCS = src/stream/stream.c src/stream/steam.c src/stream/picture.c src/stream/sound.c src/stream/pads.c \
+	src/stream/one_stick.c
 STREAM_OBJS = $(STREAM_SRCS:src/%.c=$(BUILDDIR)/%.o)
 STREAM_PKGS = libavcodec libavutil opus
 STREAM_LIBS = $(if $(IHSLIB),-L$(IHSLIB)/lib) -lihslib $(shell $(PKG_CONFIG) --libs $(STREAM_PKGS))
@@ -21,9 +22,10 @@ rsos-stream: $(STREAM)
 
 .PHONY: rsos-stream
 
--include $(STREAM_OBJS:.o=.d)
+-include $(STREAM_OBJS:.o=.d) $(BUILDDIR)/tests/test_stream.d
 
-#   check-stream  1. the menu (preview tool, tests/fake-rsos-stream.sh in
+#   check-stream  0. the console's one stick as two (tests/test_stream.c);
+#                 1. the menu (preview tool, tests/fake-rsos-stream.sh in
 #                    place of rsos-stream): the section comes after Movies,
 #                    only with the program installed; the PCs, pairing with
 #                    the code, cancelled, failed, forgetting; the search
@@ -39,7 +41,12 @@ STREAM_FE_LOG    = $(STREAM_FE_DIR)/run/rsos/frontend.log
 STREAM_FE        = $(FRONTEND) --headless --root $(STREAM_FE_DIR) --res $(abspath third_party) --themes $(abspath themes) \
 	--locale $(abspath $(BUILDDIR)/locale) --splash-file $(SPLASH) --run-ms 20000
 
-check-stream: $(UIPREVIEW) $(FRONTEND) $(SPLASH)
+STREAM_TEST = $(BUILDDIR)/test_stream
+$(STREAM_TEST): $(BUILDDIR)/tests/test_stream.o $(BUILDDIR)/stream/one_stick.o
+	$(CC) $(LDFLAGS) -o $@ $^
+
+check-stream: $(STREAM_TEST) $(UIPREVIEW) $(FRONTEND) $(SPLASH)
+	$(STREAM_TEST)
 	sh tests/stream-menu.sh $(UIPREVIEW) $(STREAM_FAKE) $(STREAM_CHECK_DIR)/menu
 	mkdir -p $(STREAM_FE_DIR)/usr/bin $(STREAM_FE_DIR)/data/roms/movies $(STREAM_FE_DIR)/data/rsos $(STREAM_FE_DIR)/run/rsos \
 		$(STREAM_FE_DIR)/dev/input $(STREAM_FE_DIR)/tmp $(STREAM_FE_DIR)/usr/share/rsos/cores $(STREAM_FE_DIR)/etc/rsos

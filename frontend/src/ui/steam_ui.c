@@ -371,12 +371,14 @@ static void item(struct ui *ui, struct menu *m, struct menu_item *it, int dir)
 	} else {
 		/* TRANSLATORS: before a stream starts: %s is the PC's name;
 		 * Select, Start and X are buttons of the console */
-		snprintf(text, sizeof(text), _("%s\n\nSelect + Start: back to this menu\nSelect + X: the Steam button"), p->name);
+		snprintf(text, sizeof(text), _("%s\n\nSelect + Start: back to this menu\nSelect + X: the Steam button\n"
+			 "Select + stick: the camera"), p->name);
 		if (p->state == PC_BUSY)
 			/* somebody may be sitting there and playing. TRANSLATORS: the
 			 * same with a game running on that PC */
 			snprintf(text, sizeof(text), _("A game is running on %s. Playing here takes over its screen.\n\n"
-				 "Select + Start: back to this menu\nSelect + X: the Steam button"), p->name);
+				 "Select + Start: back to this menu\nSelect + X: the Steam button\n"
+				 "Select + stick: the camera"), p->name);
 		/* TRANSLATORS: dialog buttons, uppercase, short: opens Steam on the
 		 * PC (its Big Picture), shows the PC's desktop */
 		b[0] = _("PLAY");
