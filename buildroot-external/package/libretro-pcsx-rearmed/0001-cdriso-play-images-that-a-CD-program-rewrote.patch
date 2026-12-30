@@ -1,0 +1,324 @@
+From: RetroStoneOS <noreply@retrostoneos>
+Subject: [PATCH] cdriso: play images that a general CD program rewrote
+
+Some PlayStation images were converted with a tool that knows data discs
+only: every sector became Mode 1 (the disc is Mode 2), and the file names
+lost their version ("SYSTEM.CNF" for "SYSTEM.CNF;1"), so neither the
+emulator nor the game finds a file. Others hold 96 bytes of subchannel
+data after each sector, without the .ccd that says so. All three were
+refused with "unsupported/invalid CD image".
+
+They are put right sector by sector while the disc is read. The file is
+not changed, no room and no waiting are needed, and an image that worked
+before takes the same path as before.
+
+What such a tool cut off (streamed music and films, Form 2 sectors) is
+gone for good. The player is told at the start; the game may be silent or
+stop where it wants to play them.
+
+Signed-off-by: RetroStoneOS
+---
+diff -ruN a/frontend/libretro.c b/frontend/libretro.c
+--- a/frontend/libretro.c
++++ b/frontend/libretro.c
+@@ -2197,6 +2197,10 @@
+ #endif
+    log_mem_usage(0);
+ 
++   if (!is_exe && cdrIsoDataLost) {
++      show_notification("Faulty copy of this disc:", 6000, 3, RETRO_LOG_WARN);
++      show_notification("music and films are missing", 6000, 3, RETRO_LOG_WARN);
++   }
+    if (check_unsatisfied_libcrypt()) {
+       show_notification("LibCrypt protected game with missing SBI detected",
+             3000, 3, RETRO_LOG_WARN);
+diff -ruN a/libpcsxcore/cdriso.c b/libpcsxcore/cdriso.c
+--- a/libpcsxcore/cdriso.c
++++ b/libpcsxcore/cdriso.c
+@@ -55,6 +55,7 @@
+ 
+ unsigned int cdrIsoMultidiskCount;
+ unsigned int cdrIsoMultidiskSelect;
++int cdrIsoDataLost;
+ 
+ static FILE *cdHandle = NULL;
+ static FILE *subHandle = NULL;
+@@ -1379,6 +1380,207 @@
+ }
+ #endif
+ 
++// Images that a general CD program rewrote ("convert to ISO"). Such a tool
++// - writes Mode 1 sectors (2048 or 2352 bytes); PlayStation discs are Mode 2,
++//   the data belongs behind an 8 byte subheader;
++// - drops the version of the file names: "SYSTEM.CNF" for "SYSTEM.CNF;1", and
++//   neither CheckCdrom() nor the games' own file search finds a thing;
++// - cuts Form 2 sectors (streamed music and films) to 2048 bytes: that part
++//   cannot be brought back (cdrIsoDataLost).
++// The sectors are put right as they are read, the file is never written to.
++
++static const unsigned char sector_sync[12] = {
++	0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0
++};
++
++// directory sectors with the complete names
++static struct fixed_dir {
++	int sector;
++	unsigned char data[2048];
++} *fixed_dirs;
++static unsigned int fixed_dir_count;
++
++static void fixed_dirs_free(void)
++{
++	free(fixed_dirs);
++	fixed_dirs = NULL;
++	fixed_dir_count = 0;
++}
++
++static void fixed_dirs_apply(int sector, unsigned char *data)
++{
++	unsigned int i;
++
++	for (i = 0; i < fixed_dir_count; i++) {
++		if (fixed_dirs[i].sector == sector) {
++			memcpy(data, fixed_dirs[i].data, 2048);
++			break;
++		}
++	}
++}
++
++static unsigned int get_le32(const unsigned char *p)
++{
++	return p[0] | (p[1] << 8) | (p[2] << 16) | ((unsigned int)p[3] << 24);
++}
++
++// user data of a sector of the main file; stride: 2048 or 2352 (Mode 1)
++static int read_user_data(int stride, unsigned int sector, unsigned char *buf)
++{
++	if (fseeko(cdHandle, (off_t)sector * stride + (stride == 2352 ? 16 : 0), SEEK_SET))
++		return -1;
++	return fread(buf, 1, 2048, cdHandle) == 2048 ? 0 : -1;
++}
++
++// Is there a data disc with "stride" bytes per sector? Returns the mode of
++// its volume descriptor (sector 16), 0 if there is none.
++static int probe_volume(int stride)
++{
++	unsigned char b[32];
++
++	if (fseeko(cdHandle, (off_t)stride * 16, SEEK_SET) ||
++	    fread(b, 1, sizeof(b), cdHandle) != sizeof(b))
++		return 0;
++	if (memcmp(b, sector_sync, sizeof(sector_sync)))
++		return 0;
++	if (b[15] == 1 && !memcmp(b + 17, "CD001", 5))
++		return 1;
++	if (b[15] == 2 && !memcmp(b + 25, "CD001", 5))
++		return 2;
++	return 0;
++}
++
++static int name_ends(const unsigned char *name, unsigned int len, const char *ext)
++{
++	const unsigned char *v = memchr(name, ';', len);
++	size_t n = strlen(ext);
++
++	if (v)
++		len = v - name;
++	return len > n && !strncasecmp((const char *)name + len - n, ext, n);
++}
++
++// One directory: writes its records again, the names with their version, into
++// the sectors it has. No room for that: it stays as it is.
++static void fix_directory(int stride, unsigned int lba, unsigned int size, int complete, int depth)
++{
++	static const char *const streams[] = { ".XA", ".XAS", ".STR", ".MOV", ".FMV" };
++	unsigned int sectors = (size + 2047) / 2048, i, k, o = 0, end;
++	unsigned char *in, *out;
++	struct fixed_dir *grown;
++	int fits = 1;
++
++	if (sectors == 0 || sectors > 64 || depth > 8 || fixed_dir_count > 2048)
++		return;
++	in = calloc(sectors * 2, 2048);
++	if (in == NULL)
++		return;
++	out = in + sectors * 2048;
++	end = sectors * 2048;
++	for (i = 0; i < sectors; i++)
++		if (read_user_data(stride, lba + i, in + i * 2048))
++			goto out;
++
++	for (i = 0; i + 34 <= end; ) {
++		const unsigned char *r = in + i;
++		unsigned int name_len = r[32], len = r[0];
++
++		if (len == 0) { // the rest of this sector is empty
++			i = (i / 2048 + 1) * 2048;
++			continue;
++		}
++		if (len < 34 || 33 + name_len > len || i % 2048 + len > 2048)
++			goto out;
++		if (!(r[25] & 2)) {
++			for (k = 0; k < sizeof(streams) / sizeof(streams[0]); k++)
++				if (name_ends(r + 33, name_len, streams[k]))
++					cdrIsoDataLost = 1;
++			if (complete && !memchr(r + 33, ';', name_len) && name_len < 200)
++				len = (33 + name_len + 2 + 1) & ~1u;
++			else
++				name_len = 0;
++		}
++		else {
++			// not "." and ".."
++			if (name_len > 1 || r[33] > 1)
++				fix_directory(stride, get_le32(r + 2), get_le32(r + 10), complete, depth + 1);
++			name_len = 0;
++		}
++		if (o % 2048 + len > 2048)
++			o = (o / 2048 + 1) * 2048;
++		if (o + len > end) {
++			fits = 0;
++		}
++		else if (name_len) {
++			memcpy(out + o, r, 33 + name_len);
++			out[o] = len;
++			out[o + 32] = name_len + 2;
++			memcpy(out + o + 33 + name_len, ";1", 2);
++		}
++		else
++			memcpy(out + o, r, len);
++		o += len;
++		i += r[0];
++	}
++
++	if (!fits)
++		SysPrintf("cdriso: no room for the complete names in the directory at %u\n", lba);
++	else if (memcmp(in, out, end)) {
++		grown = realloc(fixed_dirs, (fixed_dir_count + sectors) * sizeof(*fixed_dirs));
++		if (grown != NULL) {
++			fixed_dirs = grown;
++			for (i = 0; i < sectors; i++) {
++				fixed_dirs[fixed_dir_count].sector = lba + i;
++				memcpy(fixed_dirs[fixed_dir_count++].data, out + i * 2048, 2048);
++			}
++		}
++	}
++out:
++	free(in);
++}
++
++// Looks at the directory of a Mode 1 image: which names are incomplete, and
++// is there anything that such an image cannot hold?
++static void check_mode1_image(int stride)
++{
++	unsigned char vol[2048], root[2048];
++	unsigned int lba, i;
++	int complete = 0;
++
++	if (read_user_data(stride, 16, vol) || memcmp(vol, "\1CD001", 6))
++		return;
++	lba = get_le32(vol + 156 + 2);
++	if (read_user_data(stride, lba, root))
++		return;
++	// only when the disc could not start as it is
++	for (i = 0; i + 34 <= 2048 && root[i] >= 34; i += root[i])
++		if ((root[i + 32] == 10 && !memcmp(root + i + 33, "SYSTEM.CNF", 10)) ||
++		    (root[i + 32] == 7 && !memcmp(root + i + 33, "PSX.EXE", 7)))
++			complete = 1;
++	fix_directory(stride, lba, get_le32(vol + 156 + 10), complete, 0);
++	if (fixed_dir_count || cdrIsoDataLost)
++		SysPrintf("cdriso: rewritten image: %u directory sectors with complete names%s\n",
++			fixed_dir_count, cdrIsoDataLost ? ", streamed music or films cut" : "");
++}
++
++static int cdread_mode1_raw(FILE *f, unsigned int base, void *dest, int sector)
++{
++	unsigned char *dst = dest ? dest : cdbuffer;
++	int ret = cdread_normal(f, base, dst, sector);
++
++	// audio tracks have no sync mark
++	if (ret == CD_FRAMESIZE_RAW && dst[15] == 1 &&
++	    !memcmp(dst, sector_sync, sizeof(sector_sync))) {
++		memmove(dst + 12 * 2, dst + 16, 2048);
++		dst[15] = 2;
++		memset(dst + 16, 0, 8);
++		dst[18] = dst[22] = 0x08; // data, Form 1
++		if (f == cdHandle && base == 0)
++			fixed_dirs_apply(sector, dst + 12 * 2);
++	}
++	return ret;
++}
++
+ static int cdread_2048(FILE *f, unsigned int base, void *dest, int sector)
+ {
+ 	unsigned char *dst = dest ? dest : cdbuffer;
+@@ -1389,6 +1591,8 @@
+ 
+ 	fseeko(f, base + sector * 2048, SEEK_SET);
+ 	ret = fread(dst + 12 * 2, 1, 2048, f);
++	if (f == cdHandle && base == 0)
++		fixed_dirs_apply(sector, dst + 12 * 2);
+ 
+ 	// not really necessary, fake mode 2 header
+ 	memset(dst, 0, 12 * 2);
+@@ -1458,13 +1662,15 @@
+ 	set_static_stdio_buffer(cdHandle);
+ 	size_main = get_size(cdHandle);
+ 
+-	snprintf(image_str, sizeof(image_str) - 6*4 - 1,
++	snprintf(image_str, sizeof(image_str) - 6*4 - 8 - 1,
+ 		"Loaded CD Image: %s", fname);
+ 
+ 	cddaBigEndian = FALSE;
+ 	subChanMixed = FALSE;
+ 	subChanRaw = FALSE;
+ 	cdrIsoMultidiskCount = 1;
++	cdrIsoDataLost = 0;
++	fixed_dirs_free();
+ 	multifile = 0;
+ 
+ 	ISOgetBuffer = ISOgetBuffer_normal;
+@@ -1557,6 +1763,23 @@
+ 		ti[1].length = isMode1ISO ? size_main / 2048u : size_main / 2352u;
+ 	}
+ 
++	if (cdHandle && cdimg_read_func == cdread_normal && !isMode1ISO && !subChanMixed) {
++		if (probe_volume(2352) == 1) {
++			strcat(image_str, "[mode1]");
++			cdimg_read_func = cdread_mode1_raw;
++			check_mode1_image(2352);
++		}
++		else if (numtracks == 1 && size_main % 2448 == 0 && probe_volume(2448) == 2) {
++			// 96 bytes of subchannel data after each sector and no
++			// .ccd or .toc to tell; their format is not known
++			strcat(image_str, "[2448]");
++			cdimg_read_func = cdread_sub_mixed;
++			ti[1].length = size_main / 2448u;
++		}
++	}
++	else if (cdHandle && isMode1ISO)
++		check_mode1_image(2048);
++
+ 	SysPrintf("%s (%lld bytes).\n", image_str, (long long)size_main);
+ 
+ 	PrintTracks();
+@@ -1610,6 +1833,7 @@
+ 	numtracks = 0;
+ 	ti[1].type = CDRT_UNKNOWN;
+ 	UnloadSBI();
++	fixed_dirs_free();
+ 
+ 	memset(cdbuffer, 0, sizeof(cdbuffer));
+ 	ISOgetBuffer = ISOgetBuffer_normal;
+diff -ruN a/libpcsxcore/cdriso.h b/libpcsxcore/cdriso.h
+--- a/libpcsxcore/cdriso.h
++++ b/libpcsxcore/cdriso.h
+@@ -43,6 +43,9 @@
+ extern unsigned int cdrIsoMultidiskCount;
+ extern unsigned int cdrIsoMultidiskSelect;
+ 
++// the image lost data that the disc had (see cdriso.c, "rewrote")
++extern int cdrIsoDataLost;
++
+ #ifdef __cplusplus
+ }
+ #endif
