@@ -141,7 +141,7 @@ The driver change is in the official code too since 2026-12-28, and the emulator
 with nothing extra on the PC ([docs/streaming.md](docs/streaming.md)). *Choose cover* works for games in the Ports list,
 and films use less video memory and give it back.
 
-**New in 0.1.7.38** (in the code, not released yet):
+**New in 0.1.7.38:**
 
 - **Everything of the official 0.1.7**: 25 more built-in RetroStone games (63 in all), the Amiga (experimental), the D-pad
   in Master System games with every emulator, and many repairs of saves, updates, controllers and WiFi.

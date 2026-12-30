@@ -5,7 +5,7 @@ to packages, kernel options and patches.
 
 - **Official**: [0.1.7](https://github.com/PaddleStroke/RetroStoneOS/releases/tag/v0.1.7) of 2026-12-28, the newest
   official release on 2026-12-30.
-- **Fork**: 0.1.7.38, the official 0.1.7 with the fork's own work on top. Not released yet: the newest download is 0.1.6.36.
+- **Fork**: 0.1.7.38, the official 0.1.7 with the fork's own work on top, of 2026-12-30.
 - **What was compared**: the source code of both. The finished card images were not unpacked side by side.
 
 So there is one list: what the fork has on top. What only the official project offers is
