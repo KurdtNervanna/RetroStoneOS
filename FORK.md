@@ -5,8 +5,9 @@ The base is the same: the same kernel, the same menu, the same systems. The fork
 **RetroStone2**, and tries them out first. This page says what is different, what comes next, what the official project
 has taken over, and how to switch between the two.
 
-This page describes the fork's version **0.1.7.37**, which is based on the official **0.1.7** and has everything that release
-has. The newest version you can download is on the [Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases) page.
+This page describes the code of version **0.1.7.37**, which is based on the official **0.1.7** and has everything that
+release has. **It is not released yet.** The newest version you can download is **0.1.6.36**, still based on the official
+0.1.6 ([Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases)).
 
 **Every difference, down to packages, kernel options and patches: [docs/fork-differences.md](docs/fork-differences.md).**
 
