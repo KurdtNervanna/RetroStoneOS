@@ -5,10 +5,9 @@ The base is the same: the same kernel, the same menu, the same systems. The fork
 **RetroStone2**, and tries them out first. This page says what is different, what comes next, what the official project
 has taken over, and how to switch between the two.
 
-This page describes version **0.1.7.38** ([Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases)), which is
-based on the official **0.1.7** and has everything that release has. The one before it, 0.1.6.36, was based on 0.1.6.
-A test version, 0.1.7.39, has the repairs from the official project's review of WiFi, covers, controllers and ports
-([what is new](README.md#faster-and-lighter)). It is not released yet.
+This page describes version **0.1.7.39** ([Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases)), which is
+based on the official **0.1.7** and has everything that release has. It has the repairs from the official project's review of WiFi, covers, controllers and ports
+([what is new](README.md#faster-and-lighter)).
 
 **Every difference, down to packages, kernel options and patches: [docs/fork-differences.md](docs/fork-differences.md).**
 
@@ -17,7 +16,7 @@ features below (native N64 ports above all), use the fork. Both run on the same 
 
 ## What the fork adds
 
-| Feature | Official 0.1.7 | This fork 0.1.7.38 |
+| Feature | Official 0.1.7 | This fork 0.1.7.39 |
 |---|---|---|
 | Emulated systems, menu, themes, save states, HDMI switching | yes | yes (same menu; several emulators newer or faster, see below) |
 | 63 built-in RetroStone games, the Amiga (experimental), the repairs of 0.1.7 | yes | yes (since 0.1.7.38) |
@@ -54,7 +53,7 @@ Normal in-game saves work in every version. For save states ("quick saves"):
 
 - States made with 0.1.5.33 load in 0.1.6.34, apart from those of some arcade games.
 - Nintendo 64 states made with 0.1.6.34 or later do **not** load in 0.1.5.33 or in the official image.
-- 0.1.6.35, 0.1.6.36 and 0.1.7.38 have the same emulator versions as 0.1.6.34.
+- 0.1.6.35, 0.1.6.36, 0.1.7.38 and 0.1.7.39 have the same emulator versions as 0.1.6.34.
 
 ## What comes next
 

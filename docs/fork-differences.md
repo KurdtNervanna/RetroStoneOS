@@ -1,12 +1,12 @@
-# Official RetroStoneOS 0.1.7 and this fork 0.1.7.38: every difference
+# Official RetroStoneOS 0.1.7 and this fork 0.1.7.39: every difference
 
 [FORK.md](../FORK.md) is the short version. This page is the exact one: what is in one system and not in the other, down
 to packages, kernel options and patches.
 
 - **Official**: [0.1.7](https://github.com/PaddleStroke/RetroStoneOS/releases/tag/v0.1.7) of 2026-12-28, the newest
   official release on 2026-12-30.
-- **Fork**: 0.1.7.38, the official 0.1.7 with the fork's own work on top, of 2026-12-30. The code of the test version
-  0.1.7.39 repairs WiFi, covers, controllers and ports and adds no difference of its own; it is not released yet.
+- **Fork**: 0.1.7.39, the official 0.1.7 with the fork's own work on top, of 2026-12-30. Against 0.1.7.38 it repairs
+  WiFi, covers, controllers and ports and adds no difference of its own.
 - **What was compared**: the source code of both. The finished card images were not unpacked side by side.
 
 So there is one list: what the fork has on top. What only the official project offers is
@@ -22,7 +22,7 @@ So there is one list: what the fork has on top. What only the official project o
 
 ## In short
 
-| | Official 0.1.7 | Fork 0.1.7.38 |
+| | Official 0.1.7 | Fork 0.1.7.39 |
 |---|---|---|
 | Boards with a ready image | RetroStone1, RetroStone2, Orange Pi and Raspberry Pi boards (9 images) | **RetroStone2 and RetroStone2 Pro only** |
 | Built-in RetroStone games | 63 | 63 |
@@ -112,7 +112,7 @@ Measurements: [efficiency.md](efficiency.md#kernel).
 
 ### Emulator versions
 
-| Emulator | Systems | Official 0.1.7 | Fork 0.1.7.38 | Built differently in the fork |
+| Emulator | Systems | Official 0.1.7 | Fork 0.1.7.39 | Built differently in the fork |
 |---|---|---|---|---|
 | fceumm | NES | `236ccdfc` | `fb919fb6` | yes |
 | snes9x2005 | SNES | same | same | yes |
@@ -130,7 +130,7 @@ What each one brings, with measurements and compatibility: [efficiency.md](effic
 
 ### Updates
 
-| | Official 0.1.7 | Fork 0.1.7.38 |
+| | Official 0.1.7 | Fork 0.1.7.39 |
 |---|---|---|
 | Asks for updates at | PaddleStroke/RetroStoneOS | KurdtNervanna/RetroStoneOS |
 | Accepts packages signed with | the official key | the fork's key |

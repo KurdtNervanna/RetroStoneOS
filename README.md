@@ -151,7 +151,7 @@ and films use less video memory and give it back.
   ([what it was](docs/efficiency.md#playstation-the-rare-crash-found-and-repaired)).
 - Left and Right in a game list no longer stop at an empty Steam list.
 
-**New in 0.1.7.39** (a test version: in the code, not released yet), the points that the official project's review of
+**New in 0.1.7.39**, the points that the official project's review of
 these features found:
 
 - **WiFi:** looking for networks leaves WiFi off when it was off. An open and a secured network with the same name are two
