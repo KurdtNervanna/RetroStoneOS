@@ -117,7 +117,7 @@ language and the subtitles, and turn HDR into normal colours.
 | `frontend/src/video.c` | which videos fit, the saved place, the buttons as mpv commands |
 | `frontend/src/update/covers_film.c` | posters and descriptions, part of `rsos-covers`: which film a file name means, the requests to Wikipedia and Wikidata, the `.nfo` files |
 | `frontend/src/main.c` (`launch_video()`) | starts the player, keeps the buttons, follows HDMI |
-| `buildroot-external/board/retrostone2/patches/ffmpeg` | FFmpeg uses the video engine (V4L2 request API; the same work as in LibreELEC), and keeps its buffers over a jump in the film |
+| `buildroot-external/board/retrostone2/patches/ffmpeg` | FFmpeg uses the video engine (V4L2 request API; the same work as in LibreELEC), keeps its buffers over a jump in the film, takes less memory for small pictures and frees it when a decoder closes |
 | `buildroot-external/board/retrostone2/patches/mpv` | mpv shows the film on the screen the menu uses, the console's own at 60 Hz |
 | `buildroot-external/board/retrostone2/linux.fragment` | the video engine's driver (Cedrus), as modules: loaded at the first film |
 
