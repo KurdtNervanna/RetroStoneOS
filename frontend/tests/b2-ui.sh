@@ -282,6 +282,23 @@ t "nothing for the list" sh -c "! grep -q '^core.ports' '$P/data/rsos/settings.i
 pp "a wait:500 select wait:300 down down down expect:|Core_for_all_Doom_games right wait:200 b wait:200 b"
 t "and shown again" sh -c "! grep -qE '^core\.doom *= *d_' '$P/data/rsos/settings.ini'"
 
+echo "b2-ui: Group multi-disc games: only complete sets, numbered from 1"
+P=$W/discs
+mkdir -p "$P/data/roms/psx" "$P/data/rsos" "$P/usr/share/rsos/cores"
+printf '[core]\nid = c_psx\nsystems = psx\nextensions = cue,m3u\n' > "$P/usr/share/rsos/cores/c_psx.ini"
+for g in "Long Game (USA) (Disc 1)" "Long Game (USA) (Disc 2)" "Word Game CD1" "Word Game CD2" "Word Game CD3" \
+	"Demo Disc 1" "Demo Disc 2" "Demo Disc 7" "Late Game (Disc 2)" "Late Game (Disc 3)" \
+	"Part Game (Disc 1 of 3)" "Part Game (Disc 2 of 3)" "Whole Game (Disc 1 of 2)" "Whole Game (Disc 2 of 2)" \
+	"Zero Disc 0" "Zero Disc 1" "Single (Disc 1)"; do
+	printf 'x' > "$P/data/roms/psx/$g.cue"
+done
+"$UIP" --root "$P" --quiet --keys "start down down down down a wait:300 expect:menu:Game_lists up \
+	expect:|Group_multi-disc_games a wait:800 expect:dialog:3_multi-disc_games_grouped" > "$P/pv.out" 2>&1
+t "three games grouped" sh -c "! grep 'EXPECT FAILED' '$P/pv.out'"
+t "the right ones" [ "$(cd "$P/data/roms/psx" && ls ./*.m3u | tr '\n' '|')" = \
+	"./Long Game (USA).m3u|./Whole Game.m3u|./Word Game.m3u|" ]
+t "their discs in order" [ "$(tr '\n' '|' < "$P/data/roms/psx/Word Game.m3u")" = "Word Game CD1.cue|Word Game CD2.cue|Word Game CD3.cue|" ]
+
 if [ $fails = 0 ]; then
 	echo "b2-ui: ALL OK"
 else

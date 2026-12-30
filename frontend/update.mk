@@ -122,7 +122,8 @@ update-all: $(STORE_BIN)
 
 # rsos-covers against a fake server that fails when told to
 COVERS_TEST = $(UPD_BUILD)/test-covers
-$(COVERS_TEST): $(UPD_BUILD)/src/update/rsos-covers.o $(UPD_BUILD)/src/update/covers_film.o $(UPD_BUILD)/src/update/json.o \
+$(COVERS_TEST): $(UPD_BUILD)/src/update/rsos-covers.o $(UPD_BUILD)/src/update/covers_img.o $(UPD_BUILD)/src/update/covers_film.o \
+		$(UPD_BUILD)/src/update/json.o \
 		$(UPD_BUILD)/src/update/tests/covers_fake.o
 	$(CC) $(LDFLAGS) -o $@ $^ -lm
 
