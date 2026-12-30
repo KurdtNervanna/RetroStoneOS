@@ -12,8 +12,8 @@ layer cake, and every setting lives in one menu.
 > the official system with new features for the **RetroStone2**, tried here first. It adds **Ports**: Doom, Cave Story
 > and native N64 PC ports (**Super Mario 64**, **Ocarina of Time**, **Majora's Mask**, **Star Fox 64**, **Mario Kart
 > 64**, **GoldenEye 007**, **Perfect Dark**, **Smash 64**) running on the RetroStone2's GPU, in one menu list, a
-> **[game store](docs/store-ports.md)** that installs them from your own ROM, **[Movies](docs/movies.md)** and faster
-> emulators. More in [What this fork adds](#what-this-fork-adds).
+> **[game store](docs/store-ports.md)** that installs them from your own ROM, **[Movies](docs/movies.md)**, your PC's
+> **[Steam](docs/streaming.md)** games and faster emulators. More in [What this fork adds](#what-this-fork-adds).
 > Its [Releases](https://github.com/KurdtNervanna/RetroStoneOS/releases) update over the air (Settings > System
 > update). The official RetroStoneOS is [PaddleStroke/RetroStoneOS](https://github.com/PaddleStroke/RetroStoneOS).
 > **What is different from the official image, and what has been sent upstream: [FORK.md](FORK.md).**
@@ -94,6 +94,8 @@ layer cake, and every setting lives in one menu.
   **[how to get native ports](ports/README.md)**.
 - **Movies**: films and videos in a section of their own, played by the console's video chip up to 1080p, on its screen
   or a TV, with subtitles, posters and descriptions, going on where you stopped ([docs/movies.md](docs/movies.md)).
+- **Steam**: the games of your PC, played on the console through Steam's own Remote Play. Nothing extra is installed on
+  the PC. Hold Select and the stick moves the camera ([docs/streaming.md](docs/streaming.md)).
 - **CPU speed** (Settings > Power): 1008 or 1056 MHz, with a safe trial that falls back by itself
   ([docs/pro-storage.md](docs/pro-storage.md#cpu-speed-settings--power--cpu-speed-and-speed)).
 - **Game covers**: title screens or box art, better matching, and *Choose cover* for a single game.
@@ -132,6 +134,10 @@ Speed on a RetroStone2 Pro against version 0.1.5.33, real games, as fast as the 
 driver. Ten of ten games measured gained: *Star Fox 64* 68 to 96 % of full speed, *GoldenEye 007* 77 to
 90 %, *Mario Kart 64* 82 to 89 %, *Super Mario 64* 74 to 81 % ([all results](docs/efficiency.md#nintendo-64-more-speed)).
 The driver change is in the official code too since 2026-12-28, and the emulator build has been offered there.
+
+**New in 0.1.6.36:** **Steam** in the main menu plays the games of your PC on the console, through Steam's own Remote Play,
+with nothing extra on the PC ([docs/streaming.md](docs/streaming.md)). *Choose cover* works for games in the Ports list,
+and films use less video memory and give it back.
 
 Every change, how it was measured and how to undo it: **[docs/efficiency.md](docs/efficiency.md)**.
 
@@ -218,7 +224,7 @@ program also builds and tests on a PC: `cd frontend && make check`. Details: [do
 | [native-games.md](docs/native-games.md) · [ports/README.md](ports/README.md) | Ports: native games, HDMI switching, N64 pad layouts; building a port |
 | [store-ports.md](docs/store-ports.md) · [store-design.md](docs/store-design.md) | The game store: ports made from your own ROM |
 | [movies.md](docs/movies.md) | Movies: which videos play, the buttons, a HandBrake preset |
-| [streaming.md](docs/streaming.md) | Steam streaming: games from a PC (in the code, not in a release yet) |
+| [streaming.md](docs/streaming.md) | Steam streaming: games from a PC, the buttons, what has been tried |
 | [bluetooth-audio.md](docs/bluetooth-audio.md) | Bluetooth headphones (A2DP): routing, pairing, what to measure |
 | [pro-storage.md](docs/pro-storage.md) | RetroStone2 Pro: eMMC and M.2 storage, starter card; game covers, multi-disc games, memory speed |
 | [translating.md](docs/translating.md) | Adding or fixing a translation |

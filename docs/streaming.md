@@ -3,8 +3,7 @@
 Play the games of your PC on the RetroStone2: the PC runs them, the console shows the picture, plays the sound and sends
 the buttons. It uses Steam's own Remote Play, as a Steam Deck does. **Nothing is installed on the PC but Steam.**
 
-In the code since 2026-12-29, not part of a release yet. What has been tried on a real console and what has not is listed under
-[Status](#status).
+Part of the fork since 0.1.6.36. What has been tried on a real console and what has not is listed under [Status](#status).
 
 ## Using it
 
@@ -41,7 +40,8 @@ lower resolution in the game's own settings looks the same here and lets the PC 
 
 ## Status
 
-Tried on a RetroStone2 Pro (RetroStoneOS 0.1.6.35, network cable) with a PC that has nothing but Steam:
+Tried on a RetroStone2 Pro (network cable) with a PC that has nothing but Steam. The console ran RetroStoneOS 0.1.6.35 and
+a test copy of the streaming programs; the finished 0.1.6.36 starts there, but no game has been streamed with it yet:
 
 | | |
 |---|---|
